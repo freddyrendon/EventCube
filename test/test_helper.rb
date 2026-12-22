@@ -13,3 +13,14 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module SignInHelper
+  def sign_in_as(user, password: "demouser")
+    post api_session_path, params: { user: { email: user.email, password: password } }, as: :json
+    assert_response :success
+  end
+end
+
+class ActionDispatch::IntegrationTest
+  include SignInHelper
+end
