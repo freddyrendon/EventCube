@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import EditEvent from "./edit_form_event";
 
@@ -17,10 +17,7 @@ const event = {
 };
 
 describe("EditEvent", () => {
-  afterEach(cleanup);
-
   it("pre-fills the title field with the event's title", () => {
-    window.scrollTo = vi.fn();
     render(
       <MemoryRouter>
         <EditEvent event={event} updateEvent={vi.fn()} history={{ push: vi.fn() }} />
