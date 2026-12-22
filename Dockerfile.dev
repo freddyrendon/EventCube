@@ -3,8 +3,12 @@ FROM ruby:3.4.13
 
 ARG NODE_VERSION=26.15.1
 RUN ARCH=$(dpkg --print-architecture | sed 's/amd64/x64/') \
- && curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${ARCH}.tar.xz \
-    | tar -xJ -C /usr/local --strip-components=1 \
+ && FILE=node-v${NODE_VERSION}-linux-${ARCH}.tar.xz \
+ && cd /tmp \
+ && curl -fsSLO https://nodejs.org/dist/v${NODE_VERSION}/${FILE} \
+ && curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt | grep " ${FILE}$" | sha256sum -c - \
+ && tar -xJf ${FILE} -C /usr/local --strip-components=1 \
+ && rm ${FILE} \
  && apt-get update -qq \
  && apt-get install -y --no-install-recommends postgresql-client libvips \
  && rm -rf /var/lib/apt/lists/*
