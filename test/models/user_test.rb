@@ -1,25 +1,18 @@
-# == Schema Information
-#
-# Table name: users
-#
-#  id              :bigint           not null, primary key
-#  email           :string           not null
-#  first_name      :string           not null
-#  last_name       :string           not null
-#  password_digest :string           not null
-#  session_token   :string           not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#
-# Indexes
-#
-#  index_users_on_email          (email) UNIQUE
-#  index_users_on_session_token  (session_token) UNIQUE
-#
-require 'test_helper'
+require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  test "find_by_credentials returns the user only for the right password" do
+    demo = users(:demo)
+
+    assert_equal demo, User.find_by_credentials("demo@user.com", "demouser")
+    assert_nil User.find_by_credentials("demo@user.com", "wrong-password")
+    assert_nil User.find_by_credentials("nobody@example.com", "demouser")
+  end
+
+  test "password must be at least 6 characters" do
+    user = User.new(first_name: "A", last_name: "B", email: "a@b.com", password: "12345")
+
+    assert_not user.valid?
+    assert_includes user.errors[:password], "is too short (minimum is 6 characters)"
+  end
 end
