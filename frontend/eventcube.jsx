@@ -1,3 +1,4 @@
+import "./jquery_shim";
 import React from "react";
 import ReactDOM from "react-dom";
 
