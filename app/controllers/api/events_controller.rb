@@ -1,5 +1,5 @@
 class Api::EventsController < ApplicationController
-# before_action :require_logged_in, only: [:create, :update, :destroy]
+    # before_action :require_logged_in, only: [:create, :update, :destroy]
 
     def index
         @events = Event.all
@@ -12,10 +12,10 @@ class Api::EventsController < ApplicationController
         if @event
             render :show
         else
-            render json: ['Event does not exist'], status: 404
+            render json: [ "Event does not exist" ], status: 404
         end
     end
-    
+
     def create
         @event = Event.new(event_params)
 
@@ -26,7 +26,7 @@ class Api::EventsController < ApplicationController
         end
     end
 
-    
+
     def destroy
         @event = Event.find(params[:id])
 
@@ -36,11 +36,11 @@ class Api::EventsController < ApplicationController
             render json: @event.errors.full_messages, status: 422
         end
     end
-    
+
     # def new
     #     render :new
     # end
-    
+
     def update
         @event = Event.find_by(id: params[:id])
         if @event.update(event_params)
@@ -70,12 +70,12 @@ class Api::EventsController < ApplicationController
 
     def event_params
         params.require(:event).permit(
-        :event_title, 
+        :event_title,
         :event_body,
-        :location, 
-        :category_id, 
-        :event_start_date,  
-        :event_start_time, 
+        :location,
+        :category_id,
+        :event_start_date,
+        :event_start_time,
         :host_id,
         :photo
         )
