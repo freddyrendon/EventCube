@@ -5,5 +5,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["frontend/**/*.test.{js,jsx}"],
+    setupFiles: ["frontend/test_setup.js"],
   },
 });
