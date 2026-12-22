@@ -16,4 +16,19 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal [ "Event does not exist" ], response.parsed_body
   end
+
+  test "create attaches an uploaded photo" do
+    sign_in_as users(:demo)
+
+    post api_events_path, params: { event: {
+      event_title: "Photo Walk", event_body: "Bring a camera.", location: "Queens, NY",
+      category_id: categories(:music).id, host_id: users(:demo).id,
+      event_start_date: "2027-02-10", event_start_time: "19:30",
+      photo: fixture_file_upload("photo.png", "image/png")
+    } }
+
+    assert_response :success
+    assert Event.find_by!(event_title: "Photo Walk").photo.attached?
+    assert_match %r{/rails/active_storage/}, response.parsed_body["photoUrl"]
+  end
 end

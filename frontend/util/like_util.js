@@ -1,28 +1,9 @@
-export const fetchLikes = () => (
-    $.ajax({
-        method: 'GET',
-        url: 'api/likes'
-    })
-);
+import { apiFetch } from "./api";
 
-export const fetchLike = likeId => (
-    $.ajax({
-        method: 'GET',
-        url: `api/likes/${likeId}`
-    })
-)
+export const fetchLikes = () => apiFetch("/api/likes");
 
-export const createLike = like => (
-    $.ajax({
-        method: 'POST',
-        url: 'api/likes',
-        data: { like }
-    })
-);
+export const fetchLike = (likeId) => apiFetch(`/api/likes/${likeId}`);
 
-export const deleteLike = likeId => (
-    $.ajax({
-        method: 'DELETE',
-        url: `api/likes/${likeId}`
-    })
-);
+export const createLike = (like) => apiFetch("/api/likes", { method: "POST", body: { like } });
+
+export const deleteLike = (likeId) => apiFetch(`/api/likes/${likeId}`, { method: "DELETE" });
