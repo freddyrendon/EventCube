@@ -4,7 +4,7 @@
   "description": "This README would normally document whatever steps are necessary to get the application up and running.",
   "version": "1.0.0",
   "scripts": {
-    "build": "esbuild frontend/eventcube.jsx --bundle --sourcemap --format=esm --outfile=app/assets/builds/application.js --public-path=/assets --loader:.js=jsx",
+    "build": "node esbuild.config.mjs",
     "build:css": "sass ./app/assets/stylesheets/application.sass.scss:./app/assets/builds/application.css --no-source-map --load-path=node_modules",
     "test": "vitest run"
   },
