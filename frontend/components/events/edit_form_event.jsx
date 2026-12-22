@@ -10,7 +10,7 @@ class EditEvent extends React.Component {
         this.state = {
             host_id: this.props.event.host_id,
             category_id: this.props.event.category_id,
-            event_title: this.props.event.event_body,
+            event_title: this.props.event.event_title,
             event_body: this.props.event.event_body,
             location: this.props.event.location,
             event_start_date: this.props.event.event_start_date,
