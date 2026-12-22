@@ -1,0 +1,3 @@
+web: bin/rails server -b ${BINDING:-127.0.0.1} -p $PORT
+js: npm run build -- --watch=forever
+css: npm run build:css -- --watch

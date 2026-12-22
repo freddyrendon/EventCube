@@ -29,5 +29,13 @@
 
 
 node_modules/
-bundle.js
-bundle.js.map
+# Built assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
+# Plan workspace
+/.superpowers
+
+# Ignore key files for decrypting credentials and more.
+/config/*.key
+
