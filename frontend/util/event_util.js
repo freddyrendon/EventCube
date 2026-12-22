@@ -1,42 +1,13 @@
+import { apiFetch } from "./api";
 
-export const fetchEvents = () => {
-    return $.ajax({
-        method: "GET",
-        url: "/api/events",
-    })
-};
+export const fetchEvents = () => apiFetch("/api/events");
 
-export const fetchEvent = (eventId) => {
-    return $.ajax({
-        method: "GET",
-        url: `/api/events/${eventId}`,
-    })
-};
+export const fetchEvent = (eventId) => apiFetch(`/api/events/${eventId}`);
 
-export const createEvent = (event) => {
-    return $.ajax({
-        method: "POST",
-        url: `/api/events`,
-        data: event,
-        contentType: false,
-        processData: false
-    })
-}
+// `event` is FormData (it can carry a photo).
+export const createEvent = (event) => apiFetch("/api/events", { method: "POST", body: event });
 
-export const updateEvent = (formData, eventId) => {
-    return $.ajax({
-        method: "PATCH",
-        url: `/api/events/${eventId}`,
-        data: formData,
-        contentType: false,
-        processData: false
-    })
-}
+export const updateEvent = (formData, eventId) =>
+  apiFetch(`/api/events/${eventId}`, { method: "PATCH", body: formData });
 
-export const deleteEvent = (eventId) => {
-    return $.ajax({
-        method: 'DELETE',
-        url: `/api/events/${eventId}`
-    })
-}
-
+export const deleteEvent = (eventId) => apiFetch(`/api/events/${eventId}`, { method: "DELETE" });

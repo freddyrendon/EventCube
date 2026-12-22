@@ -1,0 +1,25 @@
+// The one way the frontend talks to the Rails API.
+// Resolves with the parsed JSON (null for 204). Rejects with
+// { status, responseJSON } so error handlers can read the server's messages.
+export async function apiFetch(path, { method = "GET", body } = {}) {
+  const headers = { Accept: "application/json" };
+  const options = { method, headers, credentials: "same-origin" };
+
+  if (method !== "GET") {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (token) headers["X-CSRF-Token"] = token;
+  }
+
+  if (body instanceof FormData) {
+    options.body = body;
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(path, options);
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+
+  if (!response.ok) throw { status: response.status, responseJSON: data };
+  return data;
+}

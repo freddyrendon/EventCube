@@ -1,22 +1,7 @@
-export const logIn = user => (
- $.ajax({
-    url: '/api/session', 
-    method: 'POST', 
-    data: { user },
- })   /// method to signin a user
-); 
+import { apiFetch } from "./api";
 
-export const signUp = user => (
-    $.ajax({
-        url: '/api/users',
-        method: 'POST',
-        data: { user },
-    }) /// method to create a user 
-); 
+export const logIn = (user) => apiFetch("/api/session", { method: "POST", body: { user } });
 
-export const logOut = () => (
-    $.ajax({
-        url: '/api/session',
-        method: 'DELETE'
-    }) // method to delete user
-); 
+export const signUp = (user) => apiFetch("/api/users", { method: "POST", body: { user } });
+
+export const logOut = () => apiFetch("/api/session", { method: "DELETE" });
