@@ -7,10 +7,21 @@
 #   Character.create(name: 'Luke', movie: movies.first)
 
 
+Like.destroy_all
 Event.destroy_all
 puts "destroying all Events"
 User.destroy_all
 puts "destroying all Users"
+Categorie.destroy_all
+
+# Ids match the category <select> in the event forms (proper categories come in Phase 2).
+{
+  1 => "Festivals", 2 => "Sports", 3 => "Music", 4 => "Performing & Visual Arts",
+  5 => "Travel & Outdoor", 6 => "Health", 7 => "Hobbies", 8 => "Business",
+  9 => "Food & Drink", 10 => "Sports & Fitness"
+}.each { |id, title| Categorie.create!(id: id, title: title) }
+ActiveRecord::Base.connection.reset_pk_sequence!("categories")
+puts "created #{Categorie.count} categories"
 
 
 demo = User.create!(first_name: "demo", last_name: "test", email:"demo@user.com", password:"demouser")
