@@ -1,1 +1,1 @@
-json.partial! 'categorie', categorie: @categorie
+json.partial! "categorie", categorie: @categorie

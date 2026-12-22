@@ -14,7 +14,7 @@
 #  index_likes_on_user_id   (user_id)
 #
 class Like < ApplicationRecord
-    validates :event_id, :user_id, presence: true 
+    validates :event_id, :user_id, presence: true
 
     belongs_to :user,
     primary_key: :id,
@@ -25,5 +25,4 @@ class Like < ApplicationRecord
     primary_key: :id,
     foreign_key: :event_id,
     class_name: :Event
-
 end

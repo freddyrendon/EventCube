@@ -1,8 +1,7 @@
 class Api::CategoriesController < ApplicationController
-# before_action :require_logged_in, only: [:create, :update, :destroy]
+    # before_action :require_logged_in, only: [:create, :update, :destroy]
 
     def index
-
         @categories = Categorie.all
 
         render :index
@@ -11,9 +10,9 @@ class Api::CategoriesController < ApplicationController
     def show
         @categorie = Categorie.find_by!(id: params[:id])
         render :show
-        # if conditional to render errors 
+      # if conditional to render errors
     end
-    
+
     def create
         @categorie = Categorie.new(categorie_params)
 
@@ -24,7 +23,7 @@ class Api::CategoriesController < ApplicationController
         end
     end
 
-    
+
     def destroy
         @categorie = Categorie.find(params[:id])
 
@@ -34,7 +33,7 @@ class Api::CategoriesController < ApplicationController
             render json: @categorie.errors.full_messages, status: 422
         end
     end
-   
+
     def update
         @categorie = Categorie.find_by(id: params[:id])
         # byebug

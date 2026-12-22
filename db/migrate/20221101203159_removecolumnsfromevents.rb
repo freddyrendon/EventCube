@@ -3,6 +3,5 @@ class Removecolumnsfromevents < ActiveRecord::Migration[5.2]
     remove_column :events, :event_end_date
     remove_column :events, :event_end_time
     remove_column :events, :event_capacity
-
   end
 end

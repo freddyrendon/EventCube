@@ -9,6 +9,5 @@ class Droptimeanddate < ActiveRecord::Migration[5.2]
     add_column :events, :event_end_date, :string
     add_column :events, :event_start_time, :string
     add_column :events, :event_end_time, :string
-
   end
 end

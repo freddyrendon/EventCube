@@ -24,8 +24,8 @@ ActiveRecord::Base.connection.reset_pk_sequence!("categories")
 puts "created #{Categorie.count} categories"
 
 
-demo = User.create!(first_name: "demo", last_name: "test", email:"demo@user.com", password:"demouser")
-freddy = User.create!(first_name: "Freddy", last_name: "Rendon", email:"FreddyRendon@aio.com", password:"password")
+demo = User.create!(first_name: "demo", last_name: "test", email: "demo@user.com", password: "demouser")
+freddy = User.create!(first_name: "Freddy", last_name: "Rendon", email: "FreddyRendon@aio.com", password: "password")
 
 
 
@@ -37,7 +37,7 @@ Event.create!(
                 location: "Randall's Island Park",
                 event_start_date: "2022-09-02",
                 event_start_time: "15:00:00",
-                # photo: "https://www.billboard.com/wp-content/uploads/media/ezoo-atmosphere-2019-billboard-1548.jpg")
+  # photo: "https://www.billboard.com/wp-content/uploads/media/ezoo-atmosphere-2019-billboard-1548.jpg")
 )
 
 Event.create!(
@@ -49,7 +49,7 @@ Event.create!(
                 event_start_date: "2022-09-02",
                 event_start_time: "18-00-00")
 
-            
+
 Event.create!(
                 host_id: demo.id,
                 category_id: 3,
@@ -116,4 +116,4 @@ Event.create!(
             )
 
 
-            ## img filed seed to events 
+## img filed seed to events

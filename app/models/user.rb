@@ -18,14 +18,14 @@
 #
 class User < ApplicationRecord
     validates :password_digest, :session_token, :first_name, :last_name, :email, presence: true
-    validates :email, :session_token, uniqueness: true 
-    validates :password, length: {minimum: 6}, allow_nil: true 
-    
-    attr_reader :password 
+    validates :email, :session_token, uniqueness: true
+    validates :password, length: { minimum: 6 }, allow_nil: true
+
+    attr_reader :password
 
 
 
-    before_validation :ensure_session_token 
+    before_validation :ensure_session_token
 
     def self.find_by_credentials(email, password)
     user = User.find_by(email: email)
@@ -68,16 +68,12 @@ class User < ApplicationRecord
 
 
     has_many :events,
-    primary_key: :id, 
-    foreign_key: :host_id, 
+    primary_key: :id,
+    foreign_key: :host_id,
     class_name: :Event
 
-    has_many :likes, 
-    primary_key: :id, 
-    foreign_key: :user_id, 
+    has_many :likes,
+    primary_key: :id,
+    foreign_key: :user_id,
     class_name: :Like
-
-
-
-
 end

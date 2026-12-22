@@ -8,17 +8,17 @@ class Api::SessionsController < ApplicationController
         login(@user)
         render "api/users/show"
       else
-        render json: ["Invalid email/password combination"], status: 401
+        render json: [ "Invalid email/password combination" ], status: 401
       end
     end
-  
+
     def destroy
       @user = current_user
       if @user
         logout
         render "api/users/show"
       else
-        render json: ["Not Found"], status: 404
+        render json: [ "Not Found" ], status: 404
       end
     end
 end
