@@ -78,6 +78,10 @@ class Api::EventsController < ApplicationController
         :event_start_time,
         :host_id,
         :photo
-        )
+        ).tap do |permitted|
+          # The forms send "undefined" or the current photo URL when no new file was
+          # picked; only an actual upload should replace the photo.
+          permitted.delete(:photo) unless permitted[:photo].is_a?(ActionDispatch::Http::UploadedFile)
+        end
     end
 end
