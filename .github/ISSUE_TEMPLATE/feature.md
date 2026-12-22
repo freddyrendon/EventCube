@@ -1,6 +1,6 @@
 ---
-name: Feature / chore
-about: A piece of planned work
+name: Feature
+about: New user-facing behavior
 labels: type:feature
 ---
 
