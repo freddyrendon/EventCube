@@ -1,24 +1,39 @@
-# README
+# EventCube
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+EventCube is an event discovery and ticketing app inspired by Eventbrite. Browse events by category, date and city, save the ones you like, get tickets, and run your own events from an organizer dashboard.
 
-Things you may want to cover:
+> **Revamp in progress.** The app is being rebuilt in phases: modern stack, public browsing, ticketing, an organizer dashboard, a redesign and a live deploy. Follow along in the [milestones](https://github.com/freddyrendon/EventCube/milestones) and [pull requests](https://github.com/freddyrendon/EventCube/pulls?q=is%3Apr).
 
-* Ruby version
+## Stack
 
-* System dependencies
+- **Backend:** Ruby 3.4, Rails 8.1 (JSON API under `/api`), PostgreSQL, Active Storage
+- **Frontend:** React 18, Redux, React Router, bundled with esbuild; styles in Sass
+- **Tests:** Minitest (models and API), Vitest + Testing Library (frontend)
+- **CI:** GitHub Actions: RuboCop, Brakeman, bundler-audit, Rails tests, Vitest, production build
 
-* Configuration
+## Run it locally
 
-* Database creation
+All you need is [Docker](https://www.docker.com/products/docker-desktop/).
 
-* Database initialization
+```sh
+git clone https://github.com/freddyrendon/EventCube.git
+cd EventCube
+docker compose up                         # first run installs everything; app on http://localhost:3000
+bin/docker-dev bin/rails db:seed          # sample users and events (in a second terminal)
+```
 
-* How to run the test suite
+Port 3000 taken? Run `EVENTCUBE_PORT=3001 docker compose up`.
 
-* Services (job queues, cache servers, search engines, etc.)
+Demo account: **demo@user.com** / **demouser** (or click **Demo User** on the login page).
 
-* Deployment instructions
+## Tests
 
-* ...
+```sh
+bin/docker-dev bin/rails test      # backend
+bin/docker-dev npm test            # frontend
+bin/docker-dev bin/rubocop         # lint
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): every change goes through an issue and a pull request with green CI.

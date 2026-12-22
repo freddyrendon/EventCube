@@ -11,4 +11,12 @@
 
 ## Running locally
 
-See the README.
+```sh
+docker compose up                   # app on http://localhost:3000 (EVENTCUBE_PORT to change)
+bin/docker-dev bin/rails db:seed    # sample data
+bin/docker-dev bin/rails test       # backend tests
+bin/docker-dev npm test             # frontend tests
+bin/docker-dev bin/rubocop          # lint
+```
+
+CI runs the same checks on every pull request; `main` only accepts PRs with green checks.
