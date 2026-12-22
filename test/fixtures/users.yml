@@ -1,3 +1,4 @@
+# Every fixture user signs in with "demouser" (see sign_in_as in test_helper.rb).
 demo:
   first_name: Demo
   last_name: User
@@ -9,5 +10,5 @@ other:
   first_name: Olivia
   last_name: Other
   email: olivia@example.com
-  password_digest: <%= BCrypt::Password.create("password") %>
+  password_digest: <%= BCrypt::Password.create("demouser") %>
   session_token: other-session-token
