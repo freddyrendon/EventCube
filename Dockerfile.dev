@@ -1,0 +1,15 @@
+# Development image: Ruby + Node + Postgres client. Not used in production.
+FROM ruby:3.4.13
+
+ARG NODE_VERSION=26.15.1
+RUN ARCH=$(dpkg --print-architecture | sed 's/amd64/x64/') \
+ && curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${ARCH}.tar.xz \
+    | tar -xJ -C /usr/local --strip-components=1 \
+ && apt-get update -qq \
+ && apt-get install -y --no-install-recommends postgresql-client libvips \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV BUNDLE_PATH=/usr/local/bundle
+EXPOSE 3000
+CMD ["bin/dev"]
