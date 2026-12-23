@@ -175,4 +175,11 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal [], response.parsed_body["events"]
   end
+
+  test "index with an absurdly large page number returns an empty page, not an error" do
+    get api_events_path, params: { page: "99999999999999999999" }, as: :json
+
+    assert_response :success
+    assert_equal [], response.parsed_body["events"]
+  end
 end

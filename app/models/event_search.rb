@@ -11,6 +11,7 @@
 # Unknown or malformed values fall back to the default rather than raising.
 class EventSearch
   PER_PAGE = 12
+  MAX_PAGE = 10_000 # keeps the SQL OFFSET in range for absurd page numbers
   DEFAULT_ZONE = "America/New_York".freeze
   DATE_RANGES = %w[today tomorrow weekend week month].freeze
 
@@ -25,7 +26,7 @@ class EventSearch
   end
 
   def page
-    saved? ? 1 : [ @params[:page].to_i, 1 ].max
+    saved? ? 1 : @params[:page].to_i.clamp(1, MAX_PAGE)
   end
 
   def total_count
