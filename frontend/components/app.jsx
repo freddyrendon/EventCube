@@ -9,6 +9,7 @@ import EventShow from "./events/events_show_container";
 import CreateEventFormContainer from "./events/create_form_event_container";
 import EditEventFormContainer from "./events/edit_form_event_container";
 import SavedEvents from "./likes/saved_events";
+import MyTickets from "./tickets/my_tickets";
 import Home from "./homepage/home";
 
 // Browsing is public; saving, creating and editing need an account.
@@ -22,6 +23,7 @@ const App = () => (
       <Route path="/events/:eventId" element={<EventShow />} />
       <Route path="/events/:eventId/edit" element={<RequireAuth><EditEventFormContainer /></RequireAuth>} />
       <Route path="/saved" element={<RequireAuth><SavedEvents /></RequireAuth>} />
+      <Route path="/tickets" element={<RequireAuth><MyTickets /></RequireAuth>} />
       <Route path="/login" element={<GuestOnly><LoginFormContainer /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><SignupFormContainer /></GuestOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
