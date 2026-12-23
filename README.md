@@ -18,9 +18,10 @@ All you need is [Docker](https://www.docker.com/products/docker-desktop/).
 ```sh
 git clone https://github.com/freddyrendon/EventCube.git
 cd EventCube
-docker compose up                         # first run installs everything; app on http://localhost:3000
-bin/docker-dev bin/rails db:seed          # sample users and events (in a second terminal)
+docker compose up    # first run installs everything and loads sample data; app on http://localhost:3000
 ```
+
+To start over with fresh sample data (this deletes everything you created): `bin/docker-dev bin/rails db:reset`.
 
 Port 3000 taken? Run `EVENTCUBE_PORT=3001 docker compose up`.
 
