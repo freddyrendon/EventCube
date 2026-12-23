@@ -262,6 +262,17 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_not Event.exists?(events(:concert).id)
   end
 
+  test "an upload that isn't an image is refused and nothing is saved" do
+    sign_in_as users(:demo)
+
+    patch api_event_path(events(:concert)), params: { event: { event_title: "Renamed", photo: fixture_file_upload("not_a_photo.jpg", "image/jpeg") } }
+
+    assert_response :unprocessable_entity
+    assert_equal [ "Photo must be a JPEG, PNG, WebP or GIF image" ], response.parsed_body
+    assert_equal "Rooftop Jazz Night", events(:concert).reload.event_title
+    assert_not events(:concert).photo.attached?
+  end
+
   private
 
   def count_queries(&block)

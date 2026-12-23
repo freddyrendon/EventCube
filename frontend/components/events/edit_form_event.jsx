@@ -1,4 +1,5 @@
 import React from "react";
+import { photoProblem, PHOTO_HINT } from "../../util/photo";
 import TicketTypeFields, { appendTicketTypes, newTicketTypeRows, ticketTypeRowsFrom } from "./ticket_type_fields";
 import { Link } from 'react-router-dom';
 import CategorySelect from './category_select';
@@ -47,7 +48,15 @@ class EditEvent extends React.Component {
     }
 
     handleFile(e) {
-        this.setState({ photoUrl: e.currentTarget.files[0] })
+        const file = e.currentTarget.files[0];
+        if (!file) return;
+        const problem = photoProblem(file);
+        if (problem) {
+            e.currentTarget.value = "";
+            this.setState({ photoError: problem });
+            return;
+        }
+        this.setState({ photoUrl: file, photoError: null });
     }
 
 
@@ -134,6 +143,8 @@ class EditEvent extends React.Component {
                                         onChange={this.handleFile}
                                     />
                                     Click to add event image.
+                                <span className="field-hint">{PHOTO_HINT}</span>
+                                {this.state.photoError && <span className="form-errors" role="alert">{this.state.photoError}</span>}
                                 </label>
                             </div>
                         </div>
