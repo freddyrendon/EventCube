@@ -30,6 +30,7 @@ export default function NavBar() {
       {currentUser ? (
         <div className="nav-bar-links">
           <Link to="/events/new" className="create link-button">Create Event</Link>
+          <Link to="/organizer" className="signup-login-link">Organize</Link>
           <Link to="/tickets" className="signup-login-link">Tickets</Link>
           <Link to="/saved" className="signup-login-link">Saved</Link>
           <div className="dropdown">
