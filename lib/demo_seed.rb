@@ -65,7 +65,7 @@ module DemoSeed
       event_body: row["body"],
       venue_name: row["venue"], address: row["address"], city: row["city"], time_zone: time_zone,
       starts_at: starts_at, ends_at: starts_at + row["hours"].hours,
-      image_url: "https://picsum.photos/seed/#{row['image']}/1200/600"
+      image_url: nil # category covers (frontend EventCover) instead of random stock photos
     )
     event
   end

@@ -5,6 +5,9 @@ json.event do
   json.starts_at order.event.starts_at.utc.iso8601
   json.ends_at order.event.ends_at.utc.iso8601
   json.photoUrl order.event.photo.attached? ? url_for(order.event.photo) : order.event.image_url
+  json.category do
+    json.extract! order.event.category, :title, :slug
+  end
 end
 json.items order.order_items.sort_by(&:id) do |item|
   json.name item.ticket_type.name

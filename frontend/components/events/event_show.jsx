@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import EventCover from "./event_cover";
 import Loading from "../common/loading";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -53,7 +54,7 @@ function EventShow(props) {
   return (
     <div className="event-page">
       <div className="event-hero">
-        {event.photoUrl && <img src={event.photoUrl} alt="" className="event-hero-image" />}
+        <EventCover event={event} className="event-hero-image" />
       </div>
 
       <div className="event-layout">

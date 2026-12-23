@@ -1,4 +1,5 @@
 import Loading from "../common/loading";
+import EventCover from "../events/event_cover";
 import ErrorState from "../common/error_state";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -24,7 +25,7 @@ function OrderCard({ order, canCancel, onCancelled }) {
 
   return (
     <li className={`order-card${cancelled ? " order-cancelled" : ""}`}>
-      {event.photoUrl && <img className="order-image" src={event.photoUrl} alt="" />}
+      <EventCover event={event} className="order-image" />
       <div className="order-body">
         <h3 className="order-title"><Link to={`/events/${event.id}`}>{event.event_title}</Link></h3>
         <p className="order-when">{formatEventRange(event.starts_at, event.ends_at, event.time_zone)}</p>

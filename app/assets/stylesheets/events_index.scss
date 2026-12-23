@@ -43,3 +43,26 @@
   .event-grid { grid-template-columns: 1fr; }
   .browse-page { padding: 16px 16px 0; }
 }
+
+// Category covers for events without an uploaded photo (EventCover).
+.event-cover { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; aspect-ratio: 16 / 9; color: rgba(255, 255, 255, .92); background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.event-cover::before, .event-cover::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+.event-cover::before { width: 70%; aspect-ratio: 1; right: -18%; top: -40%; }
+.event-cover::after { width: 45%; aspect-ratio: 1; left: -12%; bottom: -35%; }
+.event-cover-icon { position: relative; width: 28%; height: auto; max-width: 120px; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .15)); }
+.cover-music { --c1: #5b3df5; --c2: #2a1f7a; }
+.cover-nightlife { --c1: #17142f; --c2: #4a2fd6; }
+.cover-performing-visual-arts { --c1: #c2367a; --c2: #5b3df5; }
+.cover-food-drink { --c1: #ff6b4a; --c2: #c2367a; }
+.cover-sports-fitness { --c1: #0f8a6b; --c2: #1f5fbf; }
+.cover-travel-outdoor { --c1: #1f8fbf; --c2: #0f8a6b; }
+.cover-health { --c1: #2bb08a; --c2: #1f8fbf; }
+.cover-hobbies { --c1: #f0a020; --c2: #ff6b4a; }
+.cover-business { --c1: #2f3f6b; --c2: #5b3df5; }
+.cover-community { --c1: #ff6b4a; --c2: #f0a020; }
+.cover-default { --c1: #5b3df5; --c2: #ff6b4a; }
+.event-hero-image.event-cover { display: flex; aspect-ratio: 21 / 9; }
+.event-hero-image.event-cover .event-cover-icon { width: 14%; }
+.event-card-image.event-cover { display: flex; }
+.order-image.event-cover { display: flex; background: linear-gradient(135deg, var(--c1), var(--c2)); aspect-ratio: 16 / 10; border-radius: var(--radius-sm); }
+@media (max-width: 900px) { .event-hero-image.event-cover { aspect-ratio: 16 / 9; } }

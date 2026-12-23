@@ -2,7 +2,7 @@ class Api::OrdersController < ApplicationController
   before_action :require_logged_in
 
   def index
-    orders = current_user.orders.includes(order_items: :ticket_type, event: { photo_attachment: :blob })
+    orders = current_user.orders.includes(order_items: :ticket_type, event: [ :category, { photo_attachment: :blob } ])
                          .joins(:event).order("events.starts_at", :id)
     now = Time.current
     @upcoming, @past = orders.partition { |order| order.event.ends_at >= now }
