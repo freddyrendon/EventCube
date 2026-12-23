@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from 'react-router-dom';
 import CategorySelect from './category_select';
+import FormErrors from './form_errors';
+import { RECEIVE_EVENT } from '../../actions/event_action';
 import ScheduleVenueFields from './schedule_venue_fields';
 import { defaultTimeZone } from '../../util/event_time';
 
@@ -29,6 +31,10 @@ class CreateEvent extends React.Component {
 
     componentDidMount() {
         window.scrollTo(0, 0);
+    }
+
+    componentWillUnmount() {
+        if (this.props.clearEventErrors) this.props.clearEventErrors();
     }
 
     update(field) {
@@ -60,14 +66,12 @@ class CreateEvent extends React.Component {
 
 
         this.props.createEvent(formData)
-        .then(response => {
-            if (this.props.formType === 'Create an event') {
-                this.props.history.push(`/`);
-            }
-            else {
-                this.props.history.push(`/events/${response.event.id}`)
-            };
-        })
+            .then(response => {
+                // The thunk resolves with the dispatched action, success or not.
+                if (response && response.type === RECEIVE_EVENT) {
+                    this.props.history.push(`/events/${response.event.id}`);
+                }
+            });
     }
 
 
@@ -83,6 +87,7 @@ class CreateEvent extends React.Component {
         return (
             <div className="form-container">
                 <form className="form-info-container" onSubmit={this.handleSubmit}>
+                    <FormErrors errors={this.props.errors} />
                             <div className='form-info-input'>
                                 <label className='form-label'>Event Title</label>
                                 <br />

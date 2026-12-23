@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from 'react-router-dom';
 import CategorySelect from './category_select';
+import FormErrors from './form_errors';
+import { RECEIVE_EVENT } from '../../actions/event_action';
 import ScheduleVenueFields from './schedule_venue_fields';
 
 
@@ -32,6 +34,10 @@ class EditEvent extends React.Component {
         window.scrollTo(0, 0);
     }
 
+    componentWillUnmount() {
+        if (this.props.clearEventErrors) this.props.clearEventErrors();
+    }
+
     update(field) {
         return (e) => {
             this.setState({ [field]: e.currentTarget.value })
@@ -61,13 +67,11 @@ class EditEvent extends React.Component {
 
         this.props.updateEvent(formData,this.props.event.id)
             .then(response => {
-                if (this.props.formType === 'Create an event') {
-                    this.props.history.push(`/`);
+                // The thunk resolves with the dispatched action, success or not.
+                if (response && response.type === RECEIVE_EVENT) {
+                    this.props.history.push(`/events/${response.event.id}`);
                 }
-                else {
-                    this.props.history.push(`/events/${response.event.id}`)
-                };
-            })
+            });
     }
 
 
@@ -76,6 +80,7 @@ class EditEvent extends React.Component {
         return (
             <div className="form-container">
                 <form className="form-info-container" onSubmit={this.handleSubmit}>
+                    <FormErrors errors={this.props.errors} />
                     <div className='form-info'>
                         <div className='form-basic-info'>
                             <div className='form-info-input'>
