@@ -40,4 +40,16 @@ describe("CreateEvent", () => {
 
     expect(screen.getByRole("alert").textContent).toContain("Ends at must be after the start");
   });
+
+  it("sends a free General Admission ticket type by default", async () => {
+    const createEvent = vi.fn(() => Promise.resolve({ type: RECEIVE_EVENT, event: { id: 42 } }));
+    const { container } = renderForm({ createEvent });
+
+    fireEvent.submit(container.querySelector("form"));
+
+    await waitFor(() => expect(createEvent).toHaveBeenCalled());
+    const formData = createEvent.mock.calls[0][0];
+    expect(formData.get("event[ticket_types_attributes][0][name]")).toBe("General Admission");
+    expect(formData.get("event[ticket_types_attributes][0][price_cents]")).toBe("0");
+  });
 });

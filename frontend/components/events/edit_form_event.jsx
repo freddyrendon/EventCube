@@ -1,4 +1,5 @@
 import React from "react";
+import TicketTypeFields, { appendTicketTypes, newTicketTypeRows, ticketTypeRowsFrom } from "./ticket_type_fields";
 import { Link } from 'react-router-dom';
 import CategorySelect from './category_select';
 import FormErrors from './form_errors';
@@ -12,6 +13,7 @@ class EditEvent extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
+            ticketTypes: ticketTypeRowsFrom(this.props.event),
             category_id: this.props.event.category_id,
             event_title: this.props.event.event_title,
             event_body: this.props.event.event_body,
@@ -61,6 +63,7 @@ class EditEvent extends React.Component {
         formData.append('event[venue_name]', this.state.venue_name);
         formData.append('event[address]', this.state.address);
         formData.append('event[city]', this.state.city);
+        appendTicketTypes(formData, this.state.ticketTypes);
         formData.append('event[photo]', this.state.photoUrl); 
 
 
@@ -102,6 +105,7 @@ class EditEvent extends React.Component {
                             <label className="form-label"> Select Category</label>
                             <br />
                             <CategorySelect value={String(this.state.category_id ?? "")} onChange={(id) => this.setState({ category_id: id })} />
+                        <TicketTypeFields rows={this.state.ticketTypes} onChange={(ticketTypes) => this.setState({ ticketTypes })} />
                         </div>
                         <div className='form-description'>
                             <div className='form-info-input'>
