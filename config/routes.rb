@@ -17,6 +17,9 @@ Rails.application.routes.draw do
 
   # Real frontend URLs (/events/12) load the app on reload or when shared. API paths,
   # Rails internals and file requests (anything with an extension) are left alone.
+  # Render health checks; must stay above the SPA catch-all below.
+  get "up" => "rails/health#show", as: :rails_health_check
+
   get "*path", to: "static_pages#root", format: false, constraints: ->(req) {
     req.format.html? && !req.path.start_with?("/api/", "/rails/") && File.extname(req.path).empty?
   }
