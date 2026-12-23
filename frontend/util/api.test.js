@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { apiFetch } from "./api";
+import { apiFetch, setUnauthorizedHandler } from "./api";
 
 function mockResponse(status, body) {
   return {
@@ -56,5 +56,25 @@ describe("apiFetch", () => {
     fetch.mockResolvedValueOnce({ ok: true, status: 204, json: () => Promise.reject(new Error("no body")) });
 
     await expect(apiFetch("/api/likes/1", { method: "DELETE" })).resolves.toBeNull();
+  });
+
+  it("tells the app when the server says the session is gone, and still rejects", async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    fetch.mockResolvedValueOnce(mockResponse(401, ["You need to log in first."]));
+
+    await expect(apiFetch("/api/orders", { method: "POST", body: {} })).rejects.toMatchObject({ status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    setUnauthorizedHandler(null);
+  });
+
+  it("doesn't treat other errors as a lost session", async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    fetch.mockResolvedValueOnce(mockResponse(422, ["Nope"]));
+
+    await expect(apiFetch("/api/events", { method: "POST", body: {} })).rejects.toMatchObject({ status: 422 });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    setUnauthorizedHandler(null);
   });
 });
