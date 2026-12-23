@@ -5,6 +5,13 @@ import { MemoryRouter } from "react-router-dom";
 import EventShow from "./event_show";
 
 vi.mock("../likes/save_button", () => ({ default: () => null }));
+vi.mock("../tickets/tickets_panel", async () => {
+  const ReactModule = await import("react");
+  return { default: function FakePanel({ event }) {
+    const [mountedFor] = ReactModule.useState(event.id);
+    return <p>panel for {mountedFor}</p>;
+  } };
+});
 
 const event = {
   id: 7,
@@ -120,5 +127,19 @@ describe("EventShow", () => {
     expect(screen.getByText("5 Pier Rd")).toBeTruthy();
     expect(screen.getByRole("link", { name: "View map" }).getAttribute("href"))
       .toBe("https://www.google.com/maps/search/?api=1&query=The%20Roof%2C%205%20Pier%20Rd%2C%20Brooklyn");
+  });
+
+  it("gives each event its own tickets panel, so picks don't carry over", () => {
+    const { rerender } = renderShow(null);
+    expect(screen.getByText("panel for 7")).toBeTruthy();
+
+    rerender(
+      <MemoryRouter>
+        <EventShow event={{ ...event, id: 8 }} currentUser={null} fetchEvent={vi.fn()} deleteEvent={vi.fn()}
+          match={{ params: { eventId: "8" } }} history={{ push: vi.fn() }} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("panel for 8")).toBeTruthy();
   });
 });

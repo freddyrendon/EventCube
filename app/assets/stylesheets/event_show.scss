@@ -173,3 +173,27 @@
 .event-not-found { max-width: 600px; margin: 80px auto; text-align: center; }
 .event-not-found h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
 .event-not-found a { color: #d1410c; font-weight: 600; }
+
+// Phase 4 tickets panel
+.tickets-panel { margin: 16px 0; padding-top: 16px; border-top: 1px solid #eeedf2; }
+.tickets-heading { font-size: 18px; font-weight: 700; color: #1e0a3c; margin: 0 0 8px; }
+.ticket-types { list-style: none; padding: 0; margin: 0; }
+.ticket-type { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f2f7; }
+.ticket-type-name { margin: 0; font-weight: 600; color: #1e0a3c; }
+.ticket-type-price { margin: 0; color: #39364f; font-size: 14px; }
+.ticket-type-left { margin: 2px 0 0; color: #d1410c; font-size: 12px; font-weight: 600; }
+.ticket-type-status { font-size: 13px; color: #6f7287; font-weight: 600; }
+.ticket-stepper { display: flex; align-items: center; gap: 10px; }
+.ticket-stepper button {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid #dbdae3; background: #fff;
+    font-size: 18px; line-height: 1; cursor: pointer; color: #1e0a3c;
+}
+.ticket-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+.ticket-stepper span { min-width: 16px; text-align: center; font-weight: 600; }
+.tickets-total { margin: 12px 0 4px; font-weight: 700; color: #1e0a3c; }
+.tickets-demo-note, .tickets-note { margin: 4px 0; font-size: 13px; color: #6f7287; }
+.tickets-checkout {
+    width: 100%; margin-top: 12px; height: 44px; border: 0; border-radius: 4px;
+    background: #d1410c; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.tickets-checkout:disabled { background: #e8b4a0; cursor: not-allowed; }
