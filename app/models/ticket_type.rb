@@ -7,7 +7,12 @@ class TicketType < ApplicationRecord
   validates :quantity, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 10_000 }
   validate :quantity_covers_tickets_sold, if: -> { persisted? && quantity_changed? }
 
-  attr_writer :sales_end_at_local
+  # Marks the record changed so nested-attributes autosave doesn't skip a row whose only
+  # edit is its sales end (the value is applied in before_validation, once the zone is known).
+  def sales_end_at_local=(value)
+    @sales_end_at_local = value
+    sales_end_at_will_change!
+  end
   before_validation :apply_sales_end_local
 
   # Tickets in orders that haven't been cancelled.
