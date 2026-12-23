@@ -73,4 +73,12 @@ describe("EventForm", () => {
       "event[venue_name]": "Roof", "event[address]": "", "event[city]": "Brooklyn",
     });
   });
+
+  it("tells the visitor when saving fails outright, and lets them try again", async () => {
+    const onSubmit = vi.fn(() => Promise.reject(new Error("offline")));
+    const { container } = render(<EventForm initialEvent={saved} onSubmit={onSubmit} submitLabel="Save" errors={[]} />);
+    fireEvent.submit(container.querySelector("form"));
+    expect(await screen.findByText("Your event couldn't be saved. Please try again.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save" }).disabled).toBe(false);
+  });
 });

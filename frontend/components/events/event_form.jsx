@@ -24,6 +24,7 @@ export default function EventForm({ initialEvent = null, onSubmit, submitLabel, 
   const [photo, setPhoto] = useState(null);
   const [photoError, setPhotoError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [preview, setPreview] = useState(null);
 
   useEffect(() => {
@@ -58,7 +59,9 @@ export default function EventForm({ initialEvent = null, onSubmit, submitLabel, 
     appendTicketTypes(formData, ticketTypes);
     if (photo) formData.append("event[photo]", photo);
     setSaving(true);
-    Promise.resolve(onSubmit(formData)).finally(() => setSaving(false));
+    setSaveFailed(false);
+    // Validation errors arrive through `errors`; a rejection means the request itself failed.
+    Promise.resolve(onSubmit(formData)).catch(() => setSaveFailed(true)).finally(() => setSaving(false));
   };
 
   const shownPhoto = preview || initialEvent?.photoUrl;
@@ -66,6 +69,7 @@ export default function EventForm({ initialEvent = null, onSubmit, submitLabel, 
   return (
     <form className="event-form" onSubmit={submit}>
       <FormErrors errors={errors} />
+      {saveFailed && <p className="form-errors" role="alert">Your event couldn't be saved. Please try again.</p>}
 
       <fieldset className="form-section">
         <legend>Basics</legend>

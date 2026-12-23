@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import configureStore from "../store/store";
 import * as LikeUtil from "../util/like_util";
-import { expireSession, login, logout, signup } from "./session";
+import { acknowledgeExpiry, expireSession, login, logout, signup } from "./session";
 
 vi.mock("../util/session", () => ({
   logIn: vi.fn(() => Promise.resolve({ id: 1, email: "demo@user.com" })),
@@ -65,6 +65,21 @@ describe("session actions", () => {
 
     await store.dispatch(logout());
 
+    expect(store.getState().session.expired).toBeFalsy();
+  });
+
+  it("forgets the logged-in user's record when the session expires", async () => {
+    const store = configureStore();
+    await store.dispatch(login({ email: "demo@user.com", password: "x" }));
+    store.dispatch(expireSession());
+    expect(store.getState().entities.users).toEqual({});
+  });
+
+  it("shows the session-ended notice once, not on every later visit to Log in", () => {
+    const store = configureStore();
+    store.dispatch(expireSession());
+    expect(store.getState().session.expired).toBe(true);
+    store.dispatch(acknowledgeExpiry());
     expect(store.getState().session.expired).toBeFalsy();
   });
 });

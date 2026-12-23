@@ -3,7 +3,7 @@ import { DEMO_USER } from "../nav_bar/nav_bar";
 import { Link } from "react-router-dom";
 import SessionForm from "./session_form";
 import { withRouterProps } from "../../util/route_util";
-import { login, removeErrors } from "../../actions/session";
+import { acknowledgeExpiry, login, removeErrors } from "../../actions/session";
 import React from "react";
 
 // Switching between log in and sign up keeps where the visitor was headed (state.from).
@@ -23,7 +23,8 @@ const mSTP = ({ errors, session }, ownProps) => ({
 const mDTP = dispatch => ({
     onDemo: () => dispatch(login(DEMO_USER)),
     processForm: (user) => dispatch(login(user)),
-    removeErrors: () => dispatch(removeErrors())
+    // Leaving the login page clears its errors and the one-time "session ended" notice.
+    removeErrors: () => { dispatch(removeErrors()); dispatch(acknowledgeExpiry()); }
 })
 
 export default withRouterProps(connect(mSTP, mDTP)(SessionForm));
