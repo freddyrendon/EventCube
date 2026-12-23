@@ -167,4 +167,14 @@ describe("EventShow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(fetchEvent).toHaveBeenCalledTimes(2);
   });
+
+  it("reads title, then tickets, then details, so phones show what the event is before its prices", () => {
+    renderShow(null);
+    const title = screen.getByRole("heading", { level: 1, name: "Rooftop Jazz" });
+    const tickets = screen.getByText(/^panel for/);
+    const about = screen.getByRole("heading", { name: "About this event" });
+
+    expect(title.compareDocumentPosition(tickets) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tickets.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

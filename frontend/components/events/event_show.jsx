@@ -69,7 +69,9 @@ function EventShow(props) {
       </div>
 
       <div className="event-layout">
-        <div className="event-main">
+        {/* Source order is head, sidebar, details: phones read it top to bottom; the grid
+            places the sidebar beside both on wider screens. */}
+        <div className="event-head">
           {event.category && (
             <Link to={`/events?category=${event.category.slug}`} className="event-category-chip">{event.category.title}</Link>
           )}
@@ -97,7 +99,19 @@ function EventShow(props) {
             </div>
           )}
           {actionError && <p className="form-errors" role="alert">{actionError}</p>}
+        </div>
 
+        <aside className="event-sidebar">
+          <p className="event-sidebar-when">{when}</p>
+          <p className="event-sidebar-where">{event.venue_name} · {event.city}</p>
+          <TicketsPanel key={event.id} event={event} />
+          <div className="event-sidebar-save">
+            <SaveButton eventId={event.id} onLoginRequired={loginThenBack} />
+            <span>Save this event</span>
+          </div>
+        </aside>
+
+        <div className="event-details">
           <section className="event-section">
             <h2>Date and time</h2>
             <p><FontAwesomeIcon icon={faCalendar} /> {when}</p>
@@ -116,16 +130,6 @@ function EventShow(props) {
             <p className="event-body">{event.event_body}</p>
           </section>
         </div>
-
-        <aside className="event-sidebar">
-          <p className="event-sidebar-when">{when}</p>
-          <p className="event-sidebar-where">{event.venue_name} · {event.city}</p>
-          <TicketsPanel key={event.id} event={event} />
-          <div className="event-sidebar-save">
-            <SaveButton eventId={event.id} onLoginRequired={loginThenBack} />
-            <span>Save this event</span>
-          </div>
-        </aside>
       </div>
     </div>
   );
