@@ -66,4 +66,14 @@ describe("SaveButton", () => {
 
     expect(onCardClick).not.toHaveBeenCalled();
   });
+
+  it("sends the visitor to log in when their session has expired", async () => {
+    LikeUtil.createLike.mockImplementationOnce(() => Promise.reject({ status: 401, responseJSON: ["You need to log in first."] }));
+    const onLoginRequired = vi.fn();
+    renderWith({ session: { currentUser: { id: 1 } } }, { onLoginRequired });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save event" }));
+
+    await vi.waitFor(() => expect(onLoginRequired).toHaveBeenCalled());
+  });
 });

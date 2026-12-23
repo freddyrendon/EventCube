@@ -20,8 +20,11 @@ export default function SaveButton({ eventId, onLoginRequired }) {
       onLoginRequired?.();
       return;
     }
-    if (like) dispatch(deleteLike(like.id));
-    else dispatch(createLike({ event_id: eventId }));
+    const request = like ? dispatch(deleteLike(like.id)) : dispatch(createLike({ event_id: eventId }));
+    request.catch((err) => {
+      // An expired session means logging in again; other failures leave the heart unchanged.
+      if (err?.status === 401) onLoginRequired?.();
+    });
   };
 
   return (
