@@ -1,6 +1,8 @@
 class Event < ApplicationRecord
   TIME_ZONES = ActiveSupport::TimeZone::MAPPING.values.uniq.freeze
   # Everything the event JSON needs, loaded up front.
+  PHOTO_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
+  PHOTO_MAX_BYTES = 5.megabytes
   JSON_INCLUDES = [ :user, :category, { ticket_types: { order_items: :order } } ].freeze
 
   has_one_attached :photo
@@ -18,6 +20,7 @@ class Event < ApplicationRecord
   validates :time_zone, inclusion: { in: TIME_ZONES }
   validate :ends_after_start
   validate :sold_ticket_types_kept
+  validate :photo_is_a_small_image
 
   # The API takes and returns wall-clock times ("2027-01-16T19:00") in the event's
   # own time zone; starts_at/ends_at are stored in UTC.
@@ -49,6 +52,15 @@ class Event < ApplicationRecord
   def local_string(time)
     return nil unless time
     time.in_time_zone(zone || "UTC").strftime("%Y-%m-%dT%H:%M")
+  end
+
+  # The content type is sniffed from the file itself by Active Storage, so a renamed PDF
+  # is still caught.
+  def photo_is_a_small_image
+    return unless photo.attached? && attachment_changes["photo"]
+
+    errors.add(:photo, "must be a JPEG, PNG, WebP or GIF image") unless PHOTO_TYPES.include?(photo.blob.content_type)
+    errors.add(:photo, "must be 5 MB or smaller") if photo.blob.byte_size > PHOTO_MAX_BYTES
   end
 
   # Without this, autosave's destroy! raises RecordNotDestroyed (a 500) instead of a message.

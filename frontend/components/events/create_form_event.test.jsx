@@ -52,4 +52,15 @@ describe("CreateEvent", () => {
     expect(formData.get("event[ticket_types_attributes][0][name]")).toBe("General Admission");
     expect(formData.get("event[ticket_types_attributes][0][price_cents]")).toBe("0");
   });
+
+  it("refuses a photo that's too big before uploading it", () => {
+    const { container } = renderForm({ createEvent: vi.fn() });
+    const big = new File(["x"], "huge.png", { type: "image/png" });
+    Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
+
+    fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [big] } });
+
+    expect(screen.getByText("Photo must be 5 MB or smaller")).toBeTruthy();
+    expect(screen.getByText("JPEG, PNG, WebP or GIF, up to 5 MB.")).toBeTruthy();
+  });
 });
