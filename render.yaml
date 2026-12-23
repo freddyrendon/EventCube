@@ -1,0 +1,43 @@
+# Render Blueprint: one free web service + one free Postgres.
+# In Render: New > Blueprint > pick this repo. Then fill in the R2_* values (optional; see README).
+databases:
+  - name: eventcube-db
+    plan: free
+    databaseName: eventcube
+    user: eventcube
+
+services:
+  - type: web
+    name: eventcube # gives eventcube.onrender.com if the name is free
+    runtime: ruby
+    plan: free
+    buildCommand: bin/render-build.sh
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eventcube-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_ENV
+        value: production
+      - key: BUNDLE_WITHOUT
+        value: development:test
+      - key: WEB_CONCURRENCY
+        value: "0" # one Puma process fits the free tier's 512 MB
+      - key: RAILS_MAX_THREADS
+        value: "3"
+      - key: NODE_VERSION
+        value: "22"
+      # Cloudflare R2 for uploaded photos. Leave unset to keep photos on local disk
+      # (lost on each deploy).
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
