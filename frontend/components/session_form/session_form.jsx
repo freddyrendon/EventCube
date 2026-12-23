@@ -3,7 +3,7 @@ import { CubeMark } from "../brand/logo";
 import { DEMO_USER } from "../nav_bar/nav_bar";
 
 // Log in and sign up share this form; containers pass formType, errors and processForm.
-export default function SessionForm({ formType, information, errors = [], processForm, removeErrors, navLink, sessionExpired }) {
+export default function SessionForm({ formType, information, errors = [], processForm, onDemo, removeErrors, navLink, sessionExpired }) {
   const [values, setValues] = useState(information);
   const signingUp = formType === "Sign up";
 
@@ -51,7 +51,7 @@ export default function SessionForm({ formType, information, errors = [], proces
         </form>
 
         <div className="auth-divider"><span>or</span></div>
-        <button type="button" className="button button-secondary auth-submit" onClick={() => processForm(DEMO_USER)}>
+        <button type="button" className="button button-secondary auth-submit" onClick={() => (onDemo ? onDemo() : processForm(DEMO_USER))}>
           Try the demo
         </button>
         <p className="auth-switch">{signingUp ? "Already have an account? " : "New to EventCube? "}{navLink}</p>

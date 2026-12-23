@@ -6,7 +6,8 @@
   --primary: #5b3df5;      // brand violet: buttons, links
   --primary-hover: #4a2fd6;
   --primary-soft: #eeeaff;
-  --accent: #ff6b4a;       // coral: highlights, the cube's warm face
+  --accent: #ff6b4a;       // coral: decoration only (fails text contrast)
+  --accent-text: #c2402a;  // coral for text and icons on white (5.2:1)
   --surface: #f7f6fc;
   --line: #e7e5ef;
   --line-strong: #d4d1e0;

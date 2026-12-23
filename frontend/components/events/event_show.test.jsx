@@ -157,4 +157,14 @@ describe("EventShow", () => {
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/organizer"));
   });
+
+  it("offers a retry when the event couldn't be loaded, instead of calling it missing", async () => {
+    const fetchEvent = vi.fn().mockRejectedValueOnce({ status: 500 }).mockResolvedValueOnce({});
+    renderShow(null, { event: undefined, fetchEvent });
+
+    expect(await screen.findByText("This event couldn't be loaded.")).toBeTruthy();
+    expect(screen.queryByText("We couldn't find that event.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(fetchEvent).toHaveBeenCalledTimes(2);
+  });
 });

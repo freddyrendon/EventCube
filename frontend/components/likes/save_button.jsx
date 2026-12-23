@@ -35,7 +35,7 @@ export default function SaveButton({ eventId, onLoginRequired }) {
     <button type="button" className="button-icon like-button" onClick={handleClick}
       aria-pressed={like ? "true" : "false"} aria-label={like ? "Unsave event" : "Save event"}>
       {like
-        ? <FontAwesomeIcon icon={solidHeart} style={{ color: "var(--accent)" }} />
+        ? <FontAwesomeIcon icon={solidHeart} style={{ color: "var(--accent-text)" }} />
         : <FontAwesomeIcon icon={regularHeart} style={{ color: "#6f7287" }} />}
     </button>
   );

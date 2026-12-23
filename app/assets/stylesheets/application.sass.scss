@@ -25,7 +25,7 @@
 .order-image { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface); }
 .order-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .order-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); }
-.order-when { color: var(--accent); font-weight: 700; margin: 0; }
+.order-when { color: var(--accent-text); font-weight: 700; margin: 0; }
 .order-where, .order-items, .order-meta { margin: 0; color: var(--muted); font-size: 14px; }
 .order-code { font-family: var(--font-mono); font-weight: 700; color: var(--ink); }
 .order-status { color: var(--danger); font-weight: 700; }
