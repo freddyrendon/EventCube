@@ -51,6 +51,7 @@ export default function BrowsePage({ embedded = false }) {
 
   return (
     <div className="browse-page">
+      {!embedded && <h1 className="visually-hidden">Browse events</h1>}
       {!embedded && (
         <FilterBar filters={filters} cities={browse.cities} onChange={(key, value) => update({ [key]: value })} onClear={clear} />
       )}
@@ -74,7 +75,7 @@ export default function BrowsePage({ embedded = false }) {
       )}
 
       <div className="event-grid">
-        {events.map((event) => <EventCard key={event.id} event={event} />)}
+        {events.map((event) => <EventCard key={event.id} event={event} headingLevel={embedded ? 3 : 2} />)}
       </div>
 
       {embedded ? (
