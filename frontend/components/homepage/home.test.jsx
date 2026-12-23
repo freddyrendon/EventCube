@@ -63,4 +63,9 @@ describe("Home", () => {
 
     expect(screen.queryByText(/Start here/)).toBeNull();
   });
+
+  it("labels the date shortcuts as a group", () => {
+    renderHome();
+    expect(screen.getByRole("group", { name: "When" })).toBeTruthy();
+  });
 });

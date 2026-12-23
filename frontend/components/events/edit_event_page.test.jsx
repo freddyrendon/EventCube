@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { EditEventPage } from "./edit_form_event_container";
 
@@ -37,5 +37,22 @@ describe("EditEventPage", () => {
 
     expect(screen.getByText(/demo event/i)).toBeTruthy();
     expect(screen.queryByLabelText("Title")).toBeNull();
+  });
+
+  it("shows a loading state while the event loads", () => {
+    render(<EditEventPage event={undefined} fetchEvent={() => new Promise(() => {})} match={{ params: { eventId: "23" } }} />);
+    expect(screen.getByRole("status")).toBeTruthy();
+  });
+
+  it("says the event wasn't found when it doesn't exist", async () => {
+    render(<MemoryRouter><EditEventPage event={undefined} fetchEvent={() => Promise.reject({ status: 404 })} match={{ params: { eventId: "23" } }} /></MemoryRouter>);
+    expect(await screen.findByText("We couldn't find that page")).toBeTruthy();
+  });
+
+  it("offers a retry when loading fails for another reason", async () => {
+    const fetchEvent = vi.fn().mockRejectedValueOnce({ status: 500 }).mockReturnValueOnce(new Promise(() => {}));
+    render(<EditEventPage event={undefined} fetchEvent={fetchEvent} match={{ params: { eventId: "23" } }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(fetchEvent).toHaveBeenCalledTimes(2);
   });
 });

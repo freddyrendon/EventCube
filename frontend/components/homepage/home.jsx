@@ -27,7 +27,7 @@ export default function Home() {
               value={term} onChange={(e) => setTerm(e.target.value)} />
             <button type="submit" className="button button-primary">Find events</button>
           </form>
-          <div className="hero-pills" aria-label="When">
+          <div className="hero-pills" role="group" aria-label="When">
             {DATES.map(([label, value]) => <Link key={value} className="pill pill-inverse" to={`/events?date=${value}`}>{label}</Link>)}
           </div>
         </div>

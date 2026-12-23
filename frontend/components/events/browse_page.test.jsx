@@ -37,6 +37,12 @@ describe("BrowsePage", () => {
     EventUtil.fetchEvents.mockResolvedValue(result([jazz]));
   });
 
+  it("has a page heading for screen readers", async () => {
+    renderAt("/events");
+    expect(screen.getByRole("heading", { level: 1, name: "Browse events" })).toBeTruthy();
+    await screen.findByText("Rooftop Jazz");
+  });
+
   it("loads the filters in the URL, plus the browser's time zone", async () => {
     renderAt("/events?category=music&city=Austin&date=weekend&q=jazz&page=2");
 
