@@ -12,7 +12,12 @@ class TicketType < ApplicationRecord
 
   # Tickets in orders that haven't been cancelled.
   def sold
-    order_items.joins(:order).where(orders: { status: Order::ACTIVE }).sum(:quantity)
+    # Lists preload order_items with their orders (Event::WITH_TICKETS) to avoid a query per type.
+    if order_items.loaded?
+      order_items.sum { |item| item.order.status == Order::ACTIVE ? item.quantity : 0 }
+    else
+      order_items.joins(:order).where(orders: { status: Order::ACTIVE }).sum(:quantity)
+    end
   end
 
   def remaining

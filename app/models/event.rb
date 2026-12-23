@@ -1,5 +1,7 @@
 class Event < ApplicationRecord
   TIME_ZONES = ActiveSupport::TimeZone::MAPPING.values.uniq.freeze
+  # Everything the event JSON needs, loaded up front.
+  JSON_INCLUDES = [ :user, :category, { ticket_types: { order_items: :order } } ].freeze
 
   has_one_attached :photo
 

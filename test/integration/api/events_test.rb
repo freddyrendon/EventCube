@@ -213,4 +213,27 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_equal({ "name" => "GA", "price_cents" => 1000, "quantity" => 50, "remaining" => 50, "on_sale" => true },
                  types.first.slice("name", "price_cents", "quantity", "remaining", "on_sale"))
   end
+
+  test "the events list doesn't run more queries when there are more events" do
+    travel_to Time.utc(2027, 1, 10) do
+      make = ->(n) { n.times { |i| events(:concert).dup.tap { |e| e.update!(event_title: "Copy #{i}") }.ticket_types.create!(name: "GA", price_cents: 0, quantity: 5) } }
+      make.call(1)
+      get api_events_path, as: :json # warm up
+      few = count_queries { get api_events_path, as: :json }
+      make.call(6)
+      many = count_queries { get api_events_path, as: :json }
+
+      assert_equal few, many
+    end
+  end
+
+  private
+
+  def count_queries(&block)
+    ActiveRecord::Base.connection.clear_query_cache
+    count = 0
+    counter = ->(_name, _start, _finish, _id, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+    count
+  end
 end
