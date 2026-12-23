@@ -2,14 +2,16 @@
 
 EventCube is an event discovery and ticketing app inspired by Eventbrite. Browse events by category, date and city, save the ones you like, get tickets, and run your own events from an organizer dashboard.
 
-> **Revamp in progress.** The app is being rebuilt in phases: modern stack, public browsing, ticketing, an organizer dashboard, a redesign and a live deploy. Follow along in the [milestones](https://github.com/freddyrendon/EventCube/milestones) and [pull requests](https://github.com/freddyrendon/EventCube/pulls?q=is%3Apr).
-
 ## What works today
 
 - **Browse without an account:** search, and filter by category, date (today, tomorrow, this weekend, next 7 days, this month, in your time zone) and city. Filters live in the URL, so `/events?category=music&date=weekend` can be shared.
 - **Event pages** with the time in the event's own time zone, venue and map link, host and category.
-- **Save events** (the heart) and see them on **Saved**; creating and editing your own events. These ask you to log in and bring you back afterwards.
-- **Demo content:** about 40 upcoming events across 10 categories and 7 cities, which visitors can't edit or delete.
+- **Save events** (the heart) and see them on **Saved**. Saving, buying and creating ask you to log in and bring you back afterwards.
+- **Tickets:** events offer one or more ticket types (free or paid, each with its own quantity and optional sales end). Checkout is a demo, so no card is charged and no money moves. Orders get a code like `EC-7K2Q9M` and show on **My Tickets**, split into upcoming and past, where you can cancel before the event starts.
+- **No overselling:** checkout locks the ticket rows it sells from (`SELECT … FOR UPDATE`, in id order so orders can't deadlock) and rechecks what's left inside the transaction. A test races two buyers for the last seat and expects exactly one to get it.
+- **Organizer dashboard:** **Organize** lists your upcoming and past events with tickets sold against capacity and demo revenue. Each event has its own page with sales by ticket type and the attendee list (names and order codes only).
+- **Your own events:** create and edit them with ticket types and a photo (JPEG, PNG, WebP or GIF up to 5 MB, checked against the file's real content).
+- **Demo content:** about 40 upcoming events across 10 categories and 7 cities, which visitors can't edit or delete. The demo account hosts several of them, with sales already on its dashboard. A nightly reset restores the demo and clears visitors' day-old events and orders.
 
 ## Stack
 
