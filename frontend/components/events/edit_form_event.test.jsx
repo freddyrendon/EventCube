@@ -27,7 +27,7 @@ describe("EditEvent", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByPlaceholderText("Event Title").value).toBe("Rooftop Jazz");
+    expect(screen.getByLabelText("Title").value).toBe("Rooftop Jazz");
   });
 
   it("shows the event's ticket types and sends edits with their ids", async () => {

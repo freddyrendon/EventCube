@@ -11,12 +11,12 @@ const rows = () => JSON.parse(screen.getByTestId("rows").textContent);
 
 describe("TicketTypeFields", () => {
   it("starts a new event with one free General Admission row", () => {
-    expect(newTicketTypeRows()).toEqual([{ key: expect.any(String), name: "General Admission", price: "0", quantity: "100" }]);
+    expect(newTicketTypeRows()).toEqual([{ key: expect.any(String), name: "General Admission", price: "0", quantity: "100", salesEnd: "" }]);
   });
 
   it("turns an event's ticket types into editable rows with dollar prices", () => {
     expect(ticketTypeRowsFrom({ ticket_types: [{ id: 4, name: "VIP", price_cents: 6350, quantity: 20 }] }))
-      .toEqual([{ key: "4", id: 4, name: "VIP", price: "63.50", quantity: "20" }]);
+      .toEqual([{ key: "4", id: 4, name: "VIP", price: "63.50", quantity: "20", salesEnd: "" }]);
   });
 
   it("edits, adds and removes rows", () => {
@@ -53,6 +53,7 @@ describe("appendTicketTypes", () => {
       ["event[ticket_types_attributes][0][name]", "GA"],
       ["event[ticket_types_attributes][0][price_cents]", "1250"],
       ["event[ticket_types_attributes][0][quantity]", "100"],
+      ["event[ticket_types_attributes][0][sales_end_at_local]", ""],
       ["event[ticket_types_attributes][1][id]", "4"],
       ["event[ticket_types_attributes][1][_destroy]", "1"],
     ]);

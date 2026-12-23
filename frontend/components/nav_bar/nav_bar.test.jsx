@@ -8,9 +8,9 @@ import NavBar from "./nav_bar";
 
 const Where = () => { const l = useLocation(); return <p>at {l.pathname}{l.search}</p>; };
 
-const renderNav = (currentUser = null) => render(
+const renderNav = (currentUser = null, at = "/") => render(
   <Provider store={configureStore(currentUser ? { session: { currentUser } } : {})}>
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[at]}>
       <NavBar />
       <Routes><Route path="*" element={<Where />} /></Routes>
     </MemoryRouter>
@@ -57,5 +57,11 @@ describe("NavBar", () => {
     expect(screen.getByRole("button", { name: "Log out" })).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+  });
+
+  it("marks Browse as current only on the browse page itself", () => {
+    renderNav({ id: 1, email: "demo@user.com" }, "/events/new");
+
+    expect(screen.getByRole("link", { name: "Browse" }).getAttribute("aria-current")).toBeNull();
   });
 });

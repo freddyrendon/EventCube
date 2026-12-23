@@ -18,10 +18,10 @@ describe("EditEventPage", () => {
   });
 
   it("shows the form once the event is loaded", () => {
-    render(<EditEventPage event={event} currentUser={host} fetchEvent={vi.fn()} match={{ params: { eventId: "23" } }}
-      history={{ push: vi.fn() }} errors={[]} />);
+    render(<MemoryRouter><EditEventPage event={event} currentUser={host} fetchEvent={vi.fn()} match={{ params: { eventId: "23" } }}
+      history={{ push: vi.fn() }} errors={[]} /></MemoryRouter>);
 
-    expect(screen.getByPlaceholderText("Event Title").value).toBe("Lakefront Jazz Picnic");
+    expect(screen.getByLabelText("Title").value).toBe("Lakefront Jazz Picnic");
   });
 
   it("tells someone who isn't the host that they can't edit it, instead of showing the form", () => {
@@ -29,13 +29,13 @@ describe("EditEventPage", () => {
 
     expect(screen.getByText("Only the host can edit this event.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Back to the event" }).getAttribute("href")).toBe("/events/23");
-    expect(screen.queryByPlaceholderText("Event Title")).toBeNull();
+    expect(screen.queryByLabelText("Title")).toBeNull();
   });
 
   it("explains that demo events can't be edited", () => {
     render(<MemoryRouter><EditEventPage event={{ ...event, seeded: true }} currentUser={host} fetchEvent={vi.fn()} match={{ params: { eventId: "23" } }} /></MemoryRouter>);
 
     expect(screen.getByText(/demo event/i)).toBeTruthy();
-    expect(screen.queryByPlaceholderText("Event Title")).toBeNull();
+    expect(screen.queryByLabelText("Title")).toBeNull();
   });
 });
