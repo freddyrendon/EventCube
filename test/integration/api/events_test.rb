@@ -182,4 +182,35 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal [], response.parsed_body["events"]
   end
+
+  test "hosts create ticket types together with the event" do
+    sign_in_as users(:demo)
+
+    post api_events_path, params: { event: {
+      event_title: "Tickets test", event_body: "x", category_id: categories(:music).id, time_zone: "America/New_York",
+      starts_at_local: "2027-05-01T19:00", ends_at_local: "2027-05-01T22:00", venue_name: "Hall", city: "Austin",
+      ticket_types_attributes: { "0" => { name: "Free RSVP", price_cents: "0", quantity: "100" },
+                                 "1" => { name: "VIP", price_cents: "2500", quantity: "10" } }
+    } }
+
+    assert_response :success
+    types = response.parsed_body["ticket_types"]
+    assert_equal [ "Free RSVP", "VIP" ], types.map { |t| t["name"] }
+    assert_equal [ 100, 10 ], types.map { |t| t["remaining"] }
+    assert types.all? { |t| t["on_sale"] }
+  end
+
+  test "event JSON lists ticket types cheapest first with what's left" do
+    events(:concert).ticket_types.create!(name: "VIP", price_cents: 5000, quantity: 5)
+    events(:concert).ticket_types.create!(name: "GA", price_cents: 1000, quantity: 50)
+
+    travel_to Time.utc(2027, 1, 10) do
+      get api_event_path(events(:concert)), as: :json
+    end
+
+    types = response.parsed_body["ticket_types"]
+    assert_equal [ "GA", "VIP" ], types.map { |t| t["name"] }
+    assert_equal({ "name" => "GA", "price_cents" => 1000, "quantity" => 50, "remaining" => 50, "on_sale" => true },
+                 types.first.slice("name", "price_cents", "quantity", "remaining", "on_sale"))
+  end
 end

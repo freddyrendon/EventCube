@@ -8,6 +8,18 @@ module DemoSeed
   ].freeze
   DEMO_PASSWORD = "demouser".freeze
 
+  # General admission price in dollars by category; nil means free RSVP.
+  BASE_PRICE = {
+    "Music" => 25, "Nightlife" => 20, "Performing & Visual Arts" => 30, "Food & Drink" => 45,
+    "Sports & Fitness" => 15, "Business" => 20, "Health" => 18, "Hobbies" => 35,
+    "Travel & Outdoor" => 40, "Community" => nil
+  }.freeze
+  VIP_CATEGORIES = [ "Music", "Nightlife", "Performing & Visual Arts", "Food & Drink" ].freeze
+  # Shows the sold-out state on the live demo.
+  SOLD_OUT = [ "Dumpling Making Class" ].freeze
+  # Tickets the demo user already holds, so My Tickets isn't empty on first login.
+  DEMO_ORDERS = { "Street Taco Tasting Tour" => 2, "Sunset Kayak Paddle" => 1, "Improv Night — You Pick the Scenes" => 2 }.freeze
+
   module_function
 
   def run!
@@ -18,9 +30,12 @@ module DemoSeed
       hosts = data["hosts"].transform_values { |attrs| find_or_create_host(attrs) }
 
       kept = data["events"].map do |row|
-        upsert_event(row, categories.fetch(row["category"]), hosts.fetch(row["host"]), data["cities"].fetch(row["city"]))
+        event = upsert_event(row, categories.fetch(row["category"]), hosts.fetch(row["host"]), data["cities"].fetch(row["city"]))
+        upsert_tickets(event, row["category"])
+        event
       end
       Event.where(seeded: true).where.not(id: kept.map(&:id)).destroy_all
+      seed_orders(hosts)
     end
   end
 
@@ -28,6 +43,8 @@ module DemoSeed
   # then rebuild the demo events so their dates stay in the future.
   def reset!
     Event.where(seeded: false).where(created_at: ...1.day.ago).destroy_all
+    # Visitor orders would otherwise drain the demo events' tickets night after night.
+    Order.where(created_at: ...1.day.ago).destroy_all
     run!
   end
 
@@ -51,5 +68,36 @@ module DemoSeed
       image_url: "https://picsum.photos/seed/#{row['image']}/1200/600"
     )
     event
+  end
+
+  def upsert_tickets(event, category)
+    base = BASE_PRICE[category]
+    rows = base ? [ [ "General Admission", base * 100, 100 ] ] : [ [ "Free RSVP", 0, 150 ] ]
+    rows << [ "VIP", (base * 250).round(-2), 20 ] if base && VIP_CATEGORIES.include?(category)
+    rows = [ [ "Class Seat", base * 100, 8 ] ] if SOLD_OUT.include?(event.event_title)
+
+    rows.each do |name, price_cents, quantity|
+      type = event.ticket_types.find_or_initialize_by(name: name)
+      type.update!(price_cents: price_cents, quantity: [ quantity, type.persisted? ? type.sold : 0 ].max)
+    end
+  end
+
+  def seed_orders(hosts)
+    give_tickets(hosts.fetch("maya"), Event.find_by!(seeded: true, event_title: SOLD_OUT.first), :all)
+    DEMO_ORDERS.each do |title, quantity|
+      give_tickets(hosts.fetch("demo"), Event.find_by!(seeded: true, event_title: title), quantity)
+    end
+  end
+
+  # Skipped when the user already has an active order for the event.
+  def give_tickets(user, event, quantity)
+    return if event.orders.active.exists?(user: user)
+
+    type = event.ticket_types.first
+    count = quantity == :all ? type.remaining : quantity
+    return if count <= 0
+
+    order = event.orders.create!(user: user)
+    order.order_items.create!(ticket_type: type, quantity: count, unit_price_cents: type.price_cents)
   end
 end

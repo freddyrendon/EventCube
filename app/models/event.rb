@@ -6,6 +6,9 @@ class Event < ApplicationRecord
   belongs_to :category
   belongs_to :user, foreign_key: :host_id, inverse_of: :events
   has_many :likes, dependent: :destroy
+  has_many :orders, dependent: :destroy
+  has_many :ticket_types, -> { order(:price_cents, :id) }, dependent: :destroy, inverse_of: :event
+  accepts_nested_attributes_for :ticket_types, allow_destroy: true
 
   validates :event_title, :event_body, :venue_name, :city, :starts_at, :ends_at, presence: true
   validates :time_zone, inclusion: { in: TIME_ZONES }

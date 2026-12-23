@@ -1,0 +1,43 @@
+class TicketType < ApplicationRecord
+  belongs_to :event
+  has_many :order_items, dependent: :restrict_with_error
+
+  validates :name, presence: true, length: { maximum: 60 }
+  validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100_000 }
+  validates :quantity, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 10_000 }
+  validate :quantity_covers_tickets_sold, if: -> { persisted? && quantity_changed? }
+
+  attr_writer :sales_end_at_local
+  before_validation :apply_sales_end_local
+
+  # Tickets in orders that haven't been cancelled.
+  def sold
+    order_items.joins(:order).where(orders: { status: Order::ACTIVE }).sum(:quantity)
+  end
+
+  def remaining
+    [ quantity - sold, 0 ].max
+  end
+
+  # On sale until its own sales end (if any) and never after the event starts.
+  def on_sale?(now = Time.current)
+    now < event.starts_at && (sales_end_at.nil? || now < sales_end_at)
+  end
+
+  def sales_end_at_local
+    sales_end_at && event&.time_zone && sales_end_at.in_time_zone(event.time_zone).strftime("%Y-%m-%dT%H:%M")
+  end
+
+  private
+
+  def apply_sales_end_local
+    return if @sales_end_at_local.nil?
+    zone = ActiveSupport::TimeZone[event&.time_zone.to_s]
+    self.sales_end_at = @sales_end_at_local.blank? || zone.nil? ? nil : zone.parse(@sales_end_at_local)
+  end
+
+  def quantity_covers_tickets_sold
+    already = sold
+    errors.add(:quantity, "can't be less than the #{already} already sold") if quantity.to_i < already
+  end
+end
