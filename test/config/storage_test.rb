@@ -24,4 +24,12 @@ class StorageConfigTest < ActiveSupport::TestCase
     assert_equal "auto", config["region"]
     assert_equal [ "eventcube", "key", "secret" ], config.values_at("bucket", "access_key_id", "secret_access_key")
   end
+
+  test "only sends checksums when an operation requires them, which R2 accepts" do
+    config = r2_config("R2_ACCOUNT_ID" => "abc123", "R2_BUCKET" => "eventcube", "R2_ACCESS_KEY_ID" => "key", "R2_SECRET_ACCESS_KEY" => "secret")
+    assert_equal [ "when_required", "when_required" ], config.values_at("request_checksum_calculation", "response_checksum_validation")
+
+    service = ActiveStorage::Service.configure(:r2, { r2: config.symbolize_keys })
+    assert_equal "when_required", service.client.client.config.request_checksum_calculation
+  end
 end
