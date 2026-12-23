@@ -17,4 +17,13 @@ class RootPageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_not_includes response.body, "window.currentUser"
   end
+
+  test "escapes the bootstrapped user so it can't break out of the script tag" do
+    users(:demo).update_column(:email, "a</script><script>alert(1)</script>@x.com")
+    post api_session_path, params: { user: { email: users(:demo).email, password: "demouser" } }, as: :json
+
+    get root_path
+
+    assert_not_includes response.body, "</script><script>alert(1)"
+  end
 end
