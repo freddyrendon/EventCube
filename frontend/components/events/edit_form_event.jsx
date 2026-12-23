@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from 'react-router-dom';
+import CategorySelect from './category_select';
 
 
 
@@ -120,16 +121,7 @@ class EditEvent extends React.Component {
                         <div>
                             <label className="form-label"> Select Category</label>
                             <br />
-                            <select className="form-input" onChange={this.update('category_id')}>
-                                <option value="3">Music</option>
-                                <option value="4">Performing & Visual Arts</option>
-                                <option value="5">Travel & Outdoor</option>
-                                <option value="6">Health</option>
-                                <option value="7">Hobbies</option>
-                                <option value="8">Business</option>
-                                <option value="9">Food & Drink</option>
-                                <option value="10">Sports & Fitness</option>
-                            </select>
+                            <CategorySelect value={String(this.state.category_id ?? "")} onChange={(id) => this.setState({ category_id: id })} />
                         </div>
                         <div className='form-description'>
                             <div className='form-info-input'>
