@@ -43,10 +43,13 @@ class Event < ApplicationRecord
 
   def apply_local_times
     return unless zone
-    self.starts_at = zone.parse(@starts_at_local) if @starts_at_local.present?
-    self.ends_at = zone.parse(@ends_at_local) if @ends_at_local.present?
-  rescue ArgumentError
-    errors.add(:base, "Start and end must be valid dates")
+
+    { starts_at: @starts_at_local, ends_at: @ends_at_local }.each do |attr, value|
+      next if value.blank?
+
+      time, problem = LocalTime.parse(zone, value)
+      problem ? errors.add(attr, LocalTime.message(problem)) : self[attr] = time
+    end
   end
 
   def local_string(time)

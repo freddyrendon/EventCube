@@ -90,4 +90,16 @@ class TicketTypeTest < ActiveSupport::TestCase
     type.sales_end_at_local = ""
     assert_not type.changed?
   end
+
+  test "a sales end that isn't a date is an error, not silently cleared" do
+    type = build(sales_end_at_local: "garbage")
+    assert_not type.valid?
+    assert_includes type.errors.full_messages, "Sales end must be a valid date and time"
+  end
+
+  test "a sales end in the hour the clocks skip is an error, not silently moved" do
+    type = build(sales_end_at_local: "2027-03-14T02:30")
+    assert_not type.valid?
+    assert_includes type.errors.full_messages, "Sales end falls in the hour the clocks skip forward; pick another time"
+  end
 end

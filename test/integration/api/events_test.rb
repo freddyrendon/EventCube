@@ -277,6 +277,17 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_nil type.reload.sales_end_at
   end
 
+  test "a ticket sales end that isn't a date comes back as a readable error" do
+    event = events(:concert)
+    type = event.ticket_types.create!(name: "GA", price_cents: 0, quantity: 5)
+    sign_in_as users(:demo)
+
+    patch api_event_path(event), params: { event: { ticket_types_attributes: { "0" => { id: type.id, sales_end_at_local: "garbage" } } } }
+
+    assert_response :unprocessable_entity
+    assert_equal [ "Ticket sales end must be a valid date and time" ], response.parsed_body
+  end
+
   test "a host can delete an event that has orders" do
     type = events(:concert).ticket_types.create!(name: "GA", price_cents: 0, quantity: 5)
     Order.create!(user: users(:other), event: events(:concert)).order_items.create!(ticket_type: type, quantity: 1, unit_price_cents: 0)

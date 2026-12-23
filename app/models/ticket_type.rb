@@ -44,7 +44,10 @@ class TicketType < ApplicationRecord
   def apply_sales_end_local
     return if @sales_end_at_local.nil?
     zone = ActiveSupport::TimeZone[event&.time_zone.to_s]
-    self.sales_end_at = @sales_end_at_local.blank? || zone.nil? ? nil : zone.parse(@sales_end_at_local)
+    return self.sales_end_at = nil if @sales_end_at_local.blank? || zone.nil?
+
+    time, problem = LocalTime.parse(zone, @sales_end_at_local)
+    problem ? errors.add(:sales_end_at, LocalTime.message(problem)) : self.sales_end_at = time
   end
 
   def quantity_covers_tickets_sold

@@ -5,9 +5,9 @@ import FormErrors from "./form_errors";
 
 describe("FormErrors", () => {
   it("lists the server's messages", () => {
-    render(<FormErrors errors={["Ends at must be after the start"]} />);
+    render(<FormErrors errors={["End time must be after the start"]} />);
 
-    expect(screen.getByRole("alert").textContent).toContain("Ends at must be after the start");
+    expect(screen.getByRole("alert").textContent).toContain("End time must be after the start");
   });
 
   it("shows a general message instead of crashing on an unexpected error body", () => {
