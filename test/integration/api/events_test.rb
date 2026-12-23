@@ -247,8 +247,20 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     patch api_event_path(events(:concert)), params: { event: { ticket_types_attributes: { "0" => { id: type.id, _destroy: "1" } } } }
 
     assert_response :unprocessable_entity
-    assert_equal [ "General Admission has tickets sold and can't be removed" ], response.parsed_body
+    assert_equal [ "General Admission has orders and can't be removed" ], response.parsed_body
     assert TicketType.exists?(type.id)
+  end
+
+  test "removing a ticket type whose only order was cancelled is refused with a message" do
+    type = events(:concert).ticket_types.create!(name: "Early Bird", price_cents: 0, quantity: 5)
+    Order.create!(user: users(:other), event: events(:concert), status: Order::CANCELLED)
+         .order_items.create!(ticket_type: type, quantity: 1, unit_price_cents: 0)
+    sign_in_as users(:demo)
+
+    patch api_event_path(events(:concert)), params: { event: { ticket_types_attributes: { "0" => { id: type.id, _destroy: "1" } } } }
+
+    assert_response :unprocessable_entity
+    assert_equal [ "Early Bird has orders and can't be removed" ], response.parsed_body
   end
 
   test "a host can delete an event that has orders" do
