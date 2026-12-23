@@ -10,10 +10,12 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
   end
 
   test "index lists events, including ones without a photo, when logged out" do
-    get api_events_path, as: :json
+    travel_to Time.utc(2027, 1, 10) do
+      get api_events_path, as: :json
+    end
 
     assert_response :success
-    concert = response.parsed_body[events(:concert).id.to_s]
+    concert = response.parsed_body["events"].find { |e| e["id"] == events(:concert).id }
     assert_equal "Rooftop Jazz Night", concert["event_title"]
     assert_nil concert["photoUrl"]
   end
@@ -151,5 +153,26 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
 
     assert_equal "https://picsum.photos/seed/jazz/1200/600", response.parsed_body["photoUrl"]
     assert_equal false, response.parsed_body["seeded"]
+  end
+
+  test "index returns a page of upcoming events with paging info and cities" do
+    travel_to Time.utc(2027, 1, 10) do
+      get api_events_path, params: { city: "brooklyn" }, as: :json
+    end
+
+    assert_response :success
+    body = response.parsed_body
+    assert_equal [ "Rooftop Jazz Night" ], body["events"].map { |e| e["event_title"] }
+    assert_equal 1, body["page"]
+    assert_equal 1, body["total_pages"]
+    assert_equal 1, body["total_count"]
+    assert_includes body["cities"], "Brooklyn"
+  end
+
+  test "index with bad filter values still succeeds" do
+    get api_events_path, params: { date: "nope", tz: "Not/AZone", page: "x", category: "missing" }, as: :json
+
+    assert_response :success
+    assert_equal [], response.parsed_body["events"]
   end
 end

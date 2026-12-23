@@ -4,7 +4,7 @@ class Api::EventsController < ApplicationController
   before_action :protect_demo_event, only: [ :update, :destroy ]
 
   def index
-    @events = Event.includes(:user, :category).with_attached_photo.order(:starts_at)
+    @search = EventSearch.new(params.permit(:q, :category, :city, :date, :tz, :page, :saved), user: current_user)
     render :index
   end
 
