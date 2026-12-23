@@ -11,4 +11,9 @@ describe("selectEventsByStart", () => {
 
     expect(selectEventsByStart(state).map((e) => e.id)).toEqual([2, 3, 1]);
   });
+
+  it("returns the same list while the events haven't changed, so components don't re-render", () => {
+    const state = { entities: { events: { 1: { id: 1, starts_at: "2027-01-02" } } } };
+    expect(selectEventsByStart(state)).toBe(selectEventsByStart({ ...state }));
+  });
 });
