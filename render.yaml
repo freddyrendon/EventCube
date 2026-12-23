@@ -30,7 +30,7 @@ services:
       - key: RAILS_MAX_THREADS
         value: "3"
       - key: NODE_VERSION
-        value: "22"
+        value: "26" # keep in step with .node-version (CI)
       # Cloudflare R2 for uploaded photos. Leave unset to keep photos on local disk
       # (lost on each deploy).
       - key: R2_ACCOUNT_ID

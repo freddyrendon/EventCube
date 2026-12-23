@@ -1,0 +1,34 @@
+name: Nightly demo reset
+
+# Restores the demo events with fresh dates and clears visitors' day-old events and
+# orders (bin/rails demo:reset). Needs the repo secret DEMO_DATABASE_URL: the
+# *external* connection string of the Render Postgres. Without it the job skips.
+on:
+  schedule:
+    - cron: "0 8 * * *" # 08:00 UTC, the middle of the night in the US
+  workflow_dispatch:
+
+concurrency: demo-reset
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+      RAILS_ENV: production
+      BUNDLE_WITHOUT: development:test
+    steps:
+      - name: Skip when the database secret isn't set
+        if: env.DATABASE_URL == ''
+        run: echo "::notice::DEMO_DATABASE_URL is not set, so there is no demo to reset. See README > Deploy."
+      - uses: actions/checkout@v5
+        if: env.DATABASE_URL != ''
+      - uses: ruby/setup-ruby@v1
+        if: env.DATABASE_URL != ''
+        with:
+          bundler-cache: true
+      - name: Reset the demo
+        if: env.DATABASE_URL != ''
+        run: SECRET_KEY_BASE=$(openssl rand -hex 64) bin/rails demo:reset
