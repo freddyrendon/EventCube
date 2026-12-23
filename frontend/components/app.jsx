@@ -1,44 +1,32 @@
 import React from "react";
-import {
-    Route,
-    Redirect,
-    Switch,
-    Link,
-    HashRouter
-  } from 'react-router-dom';
+import { Routes, Route, Navigate } from "react-router-dom";
 import SignupFormContainer from "./session_form/signup_contain";
 import LoginFormContainer from "./session_form/login_form_container";
-import { AuthRoute, ProtectedRoute } from "../util/route_util";
-import NavBarContainer from './nav_bar/nav_bar_container'
-import EventIndexContainer from "./events/event_index_container"
+import { RequireAuth, GuestOnly } from "../util/route_util";
+import NavBar from "./nav_bar/nav_bar";
+import EventIndexContainer from "./events/event_index_container";
 import EventShow from "./events/events_show_container";
-import CreateEventFormContainer from "./events/create_form_event_container"
-import EditEventFormContainer from "./events/edit_form_event_container"
-
-
+import CreateEventFormContainer from "./events/create_form_event_container";
+import EditEventFormContainer from "./events/edit_form_event_container";
+import SavedEvents from "./likes/saved_events";
 import Home from "./homepage/home";
 
-
-
-const App = (props) => {
-
-  return (
-    <div className="main-content">
-      <NavBarContainer />
-      <Switch>
-        <AuthRoute exact path="/login" component={LoginFormContainer} />
-        <AuthRoute exact path="/signup" component={SignupFormContainer} />
-        <Route exact path="/" component={Home} />
-
-        <ProtectedRoute exact path='/events/form' component={CreateEventFormContainer} />
-        <ProtectedRoute exact path='/events/Editform/:eventId' component={EditEventFormContainer} />
-        <ProtectedRoute exact path="/events" component={EventIndexContainer} />
-        <ProtectedRoute path="/events/:eventId" component={EventShow} />
-
-      </Switch>
-    </div>
-  )
-};
+// Browsing is public; saving, creating and editing need an account.
+const App = () => (
+  <div className="main-content">
+    <NavBar />
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/events" element={<EventIndexContainer />} />
+      <Route path="/events/new" element={<RequireAuth><CreateEventFormContainer /></RequireAuth>} />
+      <Route path="/events/:eventId" element={<EventShow />} />
+      <Route path="/events/:eventId/edit" element={<RequireAuth><EditEventFormContainer /></RequireAuth>} />
+      <Route path="/saved" element={<RequireAuth><SavedEvents /></RequireAuth>} />
+      <Route path="/login" element={<GuestOnly><LoginFormContainer /></GuestOnly>} />
+      <Route path="/signup" element={<GuestOnly><SignupFormContainer /></GuestOnly>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  </div>
+);
 
 export default App;
-

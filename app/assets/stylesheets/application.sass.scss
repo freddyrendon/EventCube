@@ -7,3 +7,7 @@
 @use "event_show";
 @use "event_form";
 @use "footer";
+
+.saved-events { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+.saved-events ul { list-style: none; padding: 0; }
+.saved-event { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid #eee; }

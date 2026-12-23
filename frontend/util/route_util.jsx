@@ -1,31 +1,38 @@
-import React from 'react';
-import { connect } from 'react-redux';
-import { Route, Redirect, withRouter } from 'react-router-dom';
+import React from "react";
+import { useSelector } from "react-redux";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 
-const Auth = ({ component: Component, path, loggedIn, exact }) => (
-    <Route path={path} exact={exact} render={(props) => (
-        !loggedIn ? (
-            <Component {...props} />
-        ) : (
-            <Redirect to="/" />
-        )
-    )} />
-);
+const useLoggedIn = () => useSelector((state) => Boolean(state.session?.currentUser?.id));
 
-const Protected = ({ component: Component, path, loggedIn, exact }) => (
-    <Route path={path} exact={exact} render={(props) => (
-        loggedIn ? (
-            <Component {...props} />
-        ) : (
-            <Redirect to="/login" />
-        )
-    )} />
-);
+// Only follow in-app paths after login, never another site ("//evil.com", "https://...").
+export function safeRedirectPath(from) {
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+}
 
-const mapStateToProps = state => (
-    { loggedIn: Boolean(state.session?.currentUser?.id) }
-);
+// Pages that need an account. Visitors go to login and come back here afterwards.
+export function RequireAuth({ children }) {
+  const loggedIn = useLoggedIn();
+  const location = useLocation();
+  if (loggedIn) return children;
+  return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+}
 
-export const AuthRoute = withRouter(connect(mapStateToProps,null)(Auth));
+// Login and signup. Once logged in (including right after submitting the form),
+// send the user back to where they were headed.
+export function GuestOnly({ children }) {
+  const loggedIn = useLoggedIn();
+  const location = useLocation();
+  if (!loggedIn) return children;
+  return <Navigate to={safeRedirectPath(location.state?.from)} replace />;
+}
 
-export const ProtectedRoute = withRouter(connect(mapStateToProps,null)(Protected));
+// Gives older components the router props they were written against
+// (match.params, history.push, location) on top of React Router 7 hooks.
+export function withRouterProps(Component) {
+  return function WithRouterProps(props) {
+    const params = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
+    return <Component {...props} match={{ params }} history={{ push: navigate, replace: (to) => navigate(to, { replace: true }) }} location={location} />;
+  };
+}

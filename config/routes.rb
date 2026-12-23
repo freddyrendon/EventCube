@@ -8,4 +8,10 @@ Rails.application.routes.draw do
     resources :likes, only: [ :index, :create, :destroy ]
     resources :categories, only: [ :index ]
   end
+
+  # Real frontend URLs (/events/12) load the app on reload or when shared. API paths,
+  # Rails internals and file requests (anything with an extension) are left alone.
+  get "*path", to: "static_pages#root", format: false, constraints: ->(req) {
+    req.format.html? && !req.path.start_with?("/api/", "/rails/") && File.extname(req.path).empty?
+  }
 end

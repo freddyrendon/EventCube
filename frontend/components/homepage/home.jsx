@@ -1,4 +1,5 @@
 import React from "react"
+import { useNavigate } from "react-router-dom"
 import EventIndexContainer from "../events/event_index_container"
 import EventShowContainer from "../events/events_show_container"
 import Footer from "../../footer/footer" 
@@ -9,6 +10,7 @@ import { GiRetroController, GiMartini, GiConverseShoe } from 'react-icons/gi'
 
 
 const Home = () => {
+    const navigate = useNavigate();
 
     return (
         <div className="fullbleed-header">
@@ -25,7 +27,7 @@ const Home = () => {
                         <div className="feed-fullbleed-header-container">
                             <a href="/d"></a>
                             <div className="feed-fullbleed-headertag">
-                                <input className="event-pic-button" type="button" value="Find your next event" onClick={() => { window.location.href = `/#/events` }}/>
+                                <input className="event-pic-button" type="button" value="Find your next event" onClick={() => navigate('/events')}/>
                         </div>
                         </div>
                     </div>
