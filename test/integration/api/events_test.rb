@@ -130,4 +130,26 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_equal "2027-02-10T19:30", response.parsed_body["starts_at_local"]
     assert_equal "2027-02-11T01:30:00Z", response.parsed_body["starts_at"]
   end
+
+  test "demo events can't be edited or deleted, even by their host" do
+    events(:concert).update!(seeded: true)
+    sign_in_as users(:demo)
+
+    patch api_event_path(events(:concert)), params: { event: { event_title: "Changed" } }
+    assert_response :forbidden
+    assert_equal [ "This is a demo event and can't be changed." ], response.parsed_body
+
+    delete api_event_path(events(:concert))
+    assert_response :forbidden
+    assert Event.exists?(events(:concert).id)
+  end
+
+  test "photoUrl falls back to the event's image_url" do
+    events(:concert).update!(image_url: "https://picsum.photos/seed/jazz/1200/600")
+
+    get api_event_path(events(:concert)), as: :json
+
+    assert_equal "https://picsum.photos/seed/jazz/1200/600", response.parsed_body["photoUrl"]
+    assert_equal false, response.parsed_body["seeded"]
+  end
 end

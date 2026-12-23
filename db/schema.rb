@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_004438) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_005243) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,9 +64,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_004438) do
     t.string "venue_name", null: false
     t.string "address"
     t.string "city", null: false
+    t.boolean "seeded", default: false, null: false
+    t.string "image_url"
     t.index ["category_id"], name: "index_events_on_category_id"
     t.index ["city"], name: "index_events_on_city"
     t.index ["event_title"], name: "index_events_on_event_title"
+    t.index ["seeded"], name: "index_events_on_seeded"
     t.index ["starts_at"], name: "index_events_on_starts_at"
   end
 

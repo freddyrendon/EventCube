@@ -41,7 +41,13 @@ function EventShow(props) {
 
 
 
-                                    {isHost && (
+                                    {isHost && props.event.seeded && (
+                                        <p className="demo-event-note">
+                                            This is a demo event, so it can't be edited or deleted. Create your own to try editing.
+                                        </p>
+                                    )}
+
+                                    {isHost && !props.event.seeded && (
                                         <>
                                             <div className="event-edit-button">
                                                 <Link to={`/events/Editform/${props.event.id}`} className="edit-button">
