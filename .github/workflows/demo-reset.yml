@@ -19,6 +19,12 @@ jobs:
       DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
       RAILS_ENV: production
       BUNDLE_WITHOUT: development:test
+      # Optional: the same R2 settings as the Render service, so visitors' photos are deleted
+      # too. Without them the reset keeps those photos for a later run that has them.
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - name: Skip when the database secret isn't set
         if: env.DATABASE_URL == ''

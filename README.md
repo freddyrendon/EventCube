@@ -75,7 +75,7 @@ Everything is described in [`render.yaml`](render.yaml), so there's no master ke
    3. In the Render service's **Environment**, set `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
 
    With `R2_BUCKET` set, uploads go to R2; without it they stay on local disk.
-4. **Nightly demo reset (optional).** Copy the database's **External Database URL** from Render. In GitHub, add it as the repository secret `DEMO_DATABASE_URL` (**Settings → Secrets and variables → Actions**). The *Nightly demo reset* workflow then runs `bin/rails demo:reset` every night. Without the secret it skips with a notice.
+4. **Nightly demo reset (optional).** Copy the database's **External Database URL** from Render. In GitHub, add it as the repository secret `DEMO_DATABASE_URL` (**Settings → Secrets and variables → Actions**). The *Nightly demo reset* workflow then runs `bin/rails demo:reset` every night. Without the secret it skips with a notice. If you set up R2, add the same four `R2_*` values as repository secrets too, so the reset also deletes visitors' old photos. Without them it keeps those photos until a run that has them.
 
 **Free-tier notes:**
 - The web service sleeps when idle, so the first visit after a quiet spell takes up to a minute.

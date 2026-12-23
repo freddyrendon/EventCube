@@ -41,11 +41,26 @@ module DemoSeed
 
   # Nightly reset for the public demo: drop visitor-made events older than a day,
   # then rebuild the demo events so their dates stay in the future.
-  def reset!
-    Event.where(seeded: false).where(created_at: ...1.day.ago).destroy_all
+  #
+  # Photos are purged right away (not queued: the rake process exits before a queued job
+  # runs) when this process can reach the storage they live in. Otherwise each photo is
+  # detached and its blob kept, so a later run with access sweeps it instead of leaving
+  # an untracked file behind.
+  def reset!(purge_files: storage_reachable?)
+    Event.where(seeded: false).where(created_at: ...1.day.ago).find_each do |event|
+      purge_files ? event.photo.purge : event.photo.detach
+      event.destroy!
+    end
+    ActiveStorage::Blob.unattached.where(created_at: ...1.day.ago).find_each(&:purge) if purge_files
     # Visitor orders would otherwise drain the demo events' tickets night after night.
     Order.where(created_at: ...1.day.ago).destroy_all
     run!
+  end
+
+  # Production stores photos in R2 only when R2_BUCKET is set (config/environments/production.rb);
+  # without it this process would be looking at an empty local disk.
+  def storage_reachable?(env: Rails.env, vars: ENV)
+    !env.production? || vars["R2_BUCKET"].present?
   end
 
   def find_or_create_host(attrs)
