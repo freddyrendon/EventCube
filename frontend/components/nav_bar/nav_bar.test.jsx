@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import configureStore from "../../store/store";
@@ -63,5 +63,43 @@ describe("NavBar", () => {
     renderNav({ id: 1, email: "demo@user.com" }, "/events/new");
 
     expect(screen.getByRole("link", { name: "Browse" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  it("returns focus to the button that opened a menu when Escape closes it", () => {
+    renderNav({ id: 1, email: "demo@user.com", first_name: "Demo" });
+    const menu = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(menu);
+    screen.getByRole("link", { name: "Saved" }).focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.activeElement).toBe(menu);
+
+    const account = screen.getByRole("button", { name: /demo@user\.com/ });
+    fireEvent.click(account);
+    screen.getByRole("button", { name: "Log out" }).focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.activeElement).toBe(account);
+  });
+
+  it("closes the account menu on a click outside it", () => {
+    renderNav({ id: 1, email: "demo@user.com", first_name: "Demo" });
+    fireEvent.click(screen.getByRole("button", { name: /demo@user\.com/ }));
+    fireEvent.mouseDown(screen.getByText("at /"));
+    expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+  });
+
+  it("closes the phone menu after any link in it is used, even one to the current page", () => {
+    renderNav(null, "/events");
+    const menu = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(menu);
+    fireEvent.click(screen.getByRole("link", { name: "Browse" }));
+    expect(menu.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("closes menus when someone logs in or out", () => {
+    const store = configureStore();
+    render(<Provider store={store}><MemoryRouter><NavBar /></MemoryRouter></Provider>);
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    act(() => { store.dispatch({ type: "RECEIVE_CURRENT_USER", currentUser: { id: 1, email: "demo@user.com" } }); });
+    expect(screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded")).toBe("false");
   });
 });
