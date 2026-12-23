@@ -1,114 +1,115 @@
-import React, { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTrash, faEdit, faCalendar, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import SaveButton from "../likes/save_button";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { formatEventRange } from "../../util/event_time";
 
+export const mapUrl = (event) => {
+  const place = [event.venue_name, event.address, event.city].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+};
 
+const firstMessage = (err, fallback) => (Array.isArray(err?.responseJSON) && err.responseJSON[0]) || fallback;
 
 function EventShow(props) {
+  const eventId = props.match.params.eventId;
+  const [notFound, setNotFound] = useState(false);
+  const [actionError, setActionError] = useState(null);
 
+  useEffect(() => {
+    setNotFound(false);
+    setActionError(null);
+    Promise.resolve(props.fetchEvent(eventId)).catch(() => setNotFound(true));
+  }, [eventId]);
 
-    const eventId = props.match.params.eventId;
-    useEffect(() => { props.fetchEvent(eventId) }, [eventId]);
+  const { event } = props;
 
-    
+  if (!event) {
+    if (!notFound) return null;
+    return (
+      <div className="event-not-found">
+        <h1>We couldn't find that event.</h1>
+        <p>It may have ended or been removed.</p>
+        <Link to="/events">Browse events</Link>
+      </div>
+    );
+  }
 
-    const isHost = !!props.currentUser && props.currentUser.id === props.event?.host_id;
+  const isHost = !!props.currentUser && props.currentUser.id === event.host_id;
+  const loginThenBack = () => props.history.push("/login", { state: { from: `/events/${event.id}` } });
 
-    const removeEvent = (eventId) => {
-        props.deleteEvent(eventId).then(() => props.history.push("/events"));
-    }
+  const removeEvent = () => {
+    setActionError(null);
+    props.deleteEvent(event.id)
+      .then(() => props.history.push("/events"))
+      .catch((err) => setActionError(firstMessage(err, "The event couldn't be deleted. Please try again.")));
+  };
 
-    if (!props.event) {
-        return null;
-    } else {
-        return (
-            <div>
-                <div className="event-show-struct">
-                    <div className="show-photo-container">
-                        <img src={props.event.photoUrl} className="show-photo-opaque" />
-                    </div>
-                    <div className="show-info">
-                        <div className="show-top">
-                            <div className="show-photo-basics">
-                                <div className="show-photo-wrapper">
-                                    <img src={props.event.photoUrl}></img>
-                                </div>
-                                <div className="show-basics">
-                                    <div className="basics-title">{props.event.event_title}</div>
+  const when = formatEventRange(event.starts_at, event.ends_at, event.time_zone);
 
+  return (
+    <div className="event-page">
+      <div className="event-hero">
+        {event.photoUrl && <img src={event.photoUrl} alt="" className="event-hero-image" />}
+      </div>
 
+      <div className="event-layout">
+        <main className="event-main">
+          {event.category && (
+            <Link to={`/events?category=${event.category.slug}`} className="event-category-chip">{event.category.title}</Link>
+          )}
+          <h1 className="basics-title">{event.event_title}</h1>
+          {event.host && <p className="event-host">By {event.host.first_name}</p>}
 
-                                    {isHost && props.event.seeded && (
-                                        <p className="demo-event-note">
-                                            This is a demo event, so it can't be edited or deleted. Create your own to try editing.
-                                        </p>
-                                    )}
+          {isHost && event.seeded && (
+            <p className="demo-event-note">
+              This is a demo event, so it can't be edited or deleted. Create your own to try editing.
+            </p>
+          )}
 
-                                    {isHost && !props.event.seeded && (
-                                        <>
-                                            <div className="event-edit-button">
-                                                <Link to={`/events/${props.event.id}/edit`} className="edit-button">
-                                                    <FontAwesomeIcon icon={faEdit} /> Edit Event
-                                                </Link>
-                                            </div>
-
-                                            <div className="event-delete-button">
-                                                <button className="delete-button" onClick={() => removeEvent(props.event.id)}>
-                                                    <FontAwesomeIcon icon={faTrash} /> Delete Event
-                                                </button>
-                                            </div>
-                                        </>
-                                    )}
-
-                                    <SaveButton eventId={props.event.id} onLoginRequired={() => props.history.push("/login", { state: { from: `/events/${props.event.id}` } })} />
-
-                                </div>
-
-                            </div>
-                            <div className="event-show-body">
-                                <div className="event-show-desc">
-                                    <div className="show-desc-text">
-                                        <div style={{ fontWeight: '600', fontSize: '20px' }}>About this event</div>
-                                        <br />
-                                        <br />
-                                        {props.event.event_body}
-                                    </div>
-
-                                </div>
-                                <div className="event-show-details">
-                                    <div className="details-column">
-                                        <div className="show-date-time">
-                                            Date and time
-                                            <br />
-                                            {formatEventRange(props.event.starts_at, props.event.ends_at, props.event.time_zone)}
-                                            <br />
-                                        </div>
-                                        <div className="show-location">
-                                            Location
-                                            <br />
-                                            {props.event.venue_name}
-                                            {props.event.address && <><br />{props.event.address}</>}
-                                            <br />
-                                            {props.event.city}
-                                        </div>
-                                  
-
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
+          {isHost && !event.seeded && (
+            <div className="event-host-actions">
+              <Link to={`/events/${event.id}/edit`} className="edit-button">
+                <FontAwesomeIcon icon={faEdit} /> Edit Event
+              </Link>
+              <button type="button" className="delete-button" onClick={removeEvent}>
+                <FontAwesomeIcon icon={faTrash} /> Delete Event
+              </button>
             </div>
-        );
-    }
+          )}
+          {actionError && <p className="form-errors" role="alert">{actionError}</p>}
 
+          <section className="event-section">
+            <h2>Date and time</h2>
+            <p><FontAwesomeIcon icon={faCalendar} /> {when}</p>
+          </section>
+
+          <section className="event-section">
+            <h2>Location</h2>
+            <p className="event-venue"><FontAwesomeIcon icon={faLocationDot} /> {event.venue_name}</p>
+            {event.address && <p>{event.address}</p>}
+            <p>{event.city}</p>
+            <a href={mapUrl(event)} target="_blank" rel="noopener noreferrer">View map</a>
+          </section>
+
+          <section className="event-section">
+            <h2>About this event</h2>
+            <p className="event-body">{event.event_body}</p>
+          </section>
+        </main>
+
+        <aside className="event-sidebar">
+          <p className="event-sidebar-when">{when}</p>
+          <p className="event-sidebar-where">{event.venue_name} · {event.city}</p>
+          <div className="event-sidebar-save">
+            <SaveButton eventId={event.id} onLoginRequired={loginThenBack} />
+            <span>Save this event</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
 }
 
 export default EventShow;
