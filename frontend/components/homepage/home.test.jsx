@@ -35,12 +35,27 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: "Today" }).getAttribute("href")).toBe("/events?date=today");
   });
 
-  it("opens a city's events from the city picker", () => {
+  it("links popular cities to their events", () => {
     renderHome();
 
-    fireEvent.change(screen.getByLabelText("Popular in"), { target: { value: "Chicago" } });
+    expect(screen.getByRole("link", { name: "Chicago" }).getAttribute("href")).toBe("/events?city=Chicago");
+    expect(screen.getByRole("link", { name: "Los Angeles" }).getAttribute("href")).toBe("/events?city=Los%20Angeles");
+  });
 
-    expect(screen.getByText("at /events?city=Chicago")).toBeTruthy();
+  it("searches from the hero", () => {
+    renderHome();
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "What are you looking for?" }), { target: { value: "taco" } });
+    fireEvent.click(screen.getByRole("button", { name: "Find events" }));
+
+    expect(screen.getByText("at /events?q=taco")).toBeTruthy();
+  });
+
+  it("has its own headline instead of the copied hero artwork", () => {
+    const { container } = renderHome();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Find something worth leaving the house for" })).toBeTruthy();
+    expect(container.querySelector("svg path.home-header-text")).toBeNull();
   });
 
   it("doesn't link to the outside survey copied from the original site", () => {
