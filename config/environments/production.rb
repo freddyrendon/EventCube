@@ -21,8 +21,6 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  # Switched to S3-compatible storage (Cloudflare R2) in the deploy phase.
   # Photos go to Cloudflare R2 when it is configured; otherwise to local disk, which is
   # fine for a demo but is wiped on each Render deploy.
   config.active_storage.service = ENV["R2_BUCKET"].present? ? :r2 : :local

@@ -7,11 +7,12 @@ class TicketType < ApplicationRecord
   validates :quantity, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 10_000 }
   validate :quantity_covers_tickets_sold, if: -> { persisted? && quantity_changed? }
 
-  # Marks the record changed so nested-attributes autosave doesn't skip a row whose only
-  # edit is its sales end (the value is applied in before_validation, once the zone is known).
+  # Marks the record changed when the sales end differs, so nested-attributes autosave doesn't
+  # skip a row whose only edit is its sales end (the value is applied in before_validation,
+  # once the zone is known). The form resends every row; unchanged ones stay untouched.
   def sales_end_at_local=(value)
     @sales_end_at_local = value
-    sales_end_at_will_change!
+    sales_end_at_will_change! unless value.to_s == sales_end_at_local.to_s
   end
   before_validation :apply_sales_end_local
 

@@ -26,7 +26,7 @@ services:
       - key: BUNDLE_WITHOUT
         value: development:test
       - key: WEB_CONCURRENCY
-        value: "0" # one Puma process fits the free tier's 512 MB
+        value: "0" # Puma reads this itself: 0 = single process, which fits the free tier's 512 MB
       - key: RAILS_MAX_THREADS
         value: "3"
       - key: NODE_VERSION

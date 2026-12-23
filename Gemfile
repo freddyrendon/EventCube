@@ -18,7 +18,7 @@ gem "jbuilder"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 
-# S3-compatible storage for production photos (configured in the deploy phase)
+# S3-compatible storage for production photos (Cloudflare R2; see config/storage.yml)
 gem "aws-sdk-s3", require: false
 
 
