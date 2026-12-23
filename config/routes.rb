@@ -7,6 +7,9 @@ Rails.application.routes.draw do
     resources :events, only: [ :index, :show, :create, :update, :destroy ]
     resources :likes, only: [ :index, :create, :destroy ]
     resources :categories, only: [ :index ]
+    resources :orders, only: [ :index, :create ] do
+      member { patch :cancel }
+    end
   end
 
   # Real frontend URLs (/events/12) load the app on reload or when shared. API paths,
