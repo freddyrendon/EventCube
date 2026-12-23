@@ -227,6 +227,18 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "ticket type errors read naturally" do
+    type = events(:concert).ticket_types.create!(name: "GA", price_cents: 0, quantity: 5)
+    order = Order.create!(user: users(:other), event: events(:concert))
+    order.order_items.create!(ticket_type: type, quantity: 3, unit_price_cents: 0)
+    sign_in_as users(:demo)
+
+    patch api_event_path(events(:concert)), params: { event: { ticket_types_attributes: { "0" => { id: type.id, quantity: "2" } } } }
+
+    assert_response :unprocessable_entity
+    assert_equal [ "Ticket quantity can't be less than the 3 already sold" ], response.parsed_body
+  end
+
   private
 
   def count_queries(&block)
