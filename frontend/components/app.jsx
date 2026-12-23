@@ -4,6 +4,7 @@ import SignupFormContainer from "./session_form/signup_contain";
 import LoginFormContainer from "./session_form/login_form_container";
 import { RequireAuth, GuestOnly } from "../util/route_util";
 import NavBar from "./nav_bar/nav_bar";
+import Footer from "../footer/footer";
 import BrowsePage from "./events/event_index";
 import EventShow from "./events/events_show_container";
 import CreateEventFormContainer from "./events/create_form_event_container";
@@ -18,6 +19,7 @@ import Home from "./homepage/home";
 const App = () => (
   <div className="main-content">
     <NavBar />
+    <main id="main" tabIndex={-1}>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/events" element={<BrowsePage />} />
@@ -32,6 +34,8 @@ const App = () => (
       <Route path="/signup" element={<GuestOnly><SignupFormContainer /></GuestOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </main>
+    <Footer />
   </div>
 );
 
