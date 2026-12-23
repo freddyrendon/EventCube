@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import configureStore from "../store/store";
 import * as LikeUtil from "../util/like_util";
-import { login, logout, signup } from "./session";
+import { expireSession, login, logout, signup } from "./session";
 
 vi.mock("../util/session", () => ({
   logIn: vi.fn(() => Promise.resolve({ id: 1, email: "demo@user.com" })),
@@ -50,5 +50,21 @@ describe("session actions", () => {
 
     expect(store.getState().session.currentUser).toBeNull();
     expect(store.getState().entities.likes).toEqual({});
+  });
+
+  it("remembers that the session ended on its own, so login can say so", () => {
+    const store = configureStore({ session: { currentUser: { id: 1, email: "demo@user.com" } } });
+
+    store.dispatch(expireSession());
+
+    expect(store.getState().session).toEqual({ currentUser: null, expired: true });
+  });
+
+  it("doesn't call a normal logout an expired session", async () => {
+    const store = configureStore({ session: { currentUser: { id: 1, email: "demo@user.com" } } });
+
+    await store.dispatch(logout());
+
+    expect(store.getState().session.expired).toBeFalsy();
   });
 });

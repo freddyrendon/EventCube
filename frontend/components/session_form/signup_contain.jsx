@@ -6,7 +6,8 @@ import { signup, removeErrors } from "../../actions/session";
 import React from "react";
 
 // Switching between log in and sign up keeps where the visitor was headed (state.from).
-const mSTP = ({ errors }, ownProps) => ({
+const mSTP = ({ errors, session }, ownProps) => ({
+    sessionExpired: !!session.expired,
     information: {
         email: '',
         password: '',
@@ -15,7 +16,7 @@ const mSTP = ({ errors }, ownProps) => ({
     },
     errors: errors.session,
     formType: 'Sign up',
-    navLink: <Link to="/login" className="signin-text" state={ownProps.location?.state}>log in</Link>,
+    navLink: <Link to="/login" state={ownProps.location?.state}>Log in</Link>,
 })
 
 const mDTP = dispatch => ({

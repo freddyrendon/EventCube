@@ -24,7 +24,7 @@ describe("switching between log in and sign up", () => {
   it("keeps where the visitor was going when they choose sign up", () => {
     renderAt("/login", <LoginFormContainer />);
 
-    fireEvent.click(screen.getByRole("link", { name: "sign up" }));
+    fireEvent.click(screen.getByRole("link", { name: "Sign up" }));
 
     expect(screen.getByText("at /signup from /events?category=music")).toBeTruthy();
   });
@@ -32,7 +32,7 @@ describe("switching between log in and sign up", () => {
   it("keeps it when they switch back to log in", () => {
     renderAt("/signup", <SignupFormContainer />);
 
-    fireEvent.click(screen.getByRole("link", { name: "log in" }));
+    fireEvent.click(screen.getByRole("link", { name: "Log in" }));
 
     expect(screen.getByText("at /login from /events?category=music")).toBeTruthy();
   });
