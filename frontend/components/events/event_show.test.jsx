@@ -76,4 +76,17 @@ describe("EventShow", () => {
 
     expect(screen.queryByText(/Sat, Jan 16 · 7:00 – 10:00 PM EST/)).not.toBeNull();
   });
+
+  it("tells the host a demo event can't be changed instead of showing Edit/Delete", () => {
+    render(
+      <MemoryRouter>
+        <EventShow event={{ ...event, seeded: true }} currentUser={{ id: 1 }} fetchEvent={vi.fn()}
+          match={{ params: { eventId: "7" } }} history={{ push: vi.fn() }} />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByText(/Edit Event/)).toBeNull();
+    expect(screen.queryByText(/Delete Event/)).toBeNull();
+    expect(screen.getByText(/demo event/i)).not.toBeNull();
+  });
 });
