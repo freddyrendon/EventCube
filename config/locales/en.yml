@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      event/ticket_types:
+        name: "Ticket name"
+        price_cents: "Ticket price"
+        quantity: "Ticket quantity"
