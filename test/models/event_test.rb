@@ -53,4 +53,11 @@ class EventTest < ActiveSupport::TestCase
     assert_includes event.errors[:venue_name], "can't be blank"
     assert_includes event.errors[:city], "can't be blank"
   end
+
+  test "an event must have a host" do
+    event = build_event(user: nil)
+
+    assert_not event.valid?
+    assert_includes event.errors[:user], "must exist"
+  end
 end
