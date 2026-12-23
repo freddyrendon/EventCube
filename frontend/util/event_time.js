@@ -36,14 +36,15 @@ export function formatEventRange(startIso, endIso, timeZone) {
   return `${dateOf(s)} · ${startClock} – ${clockOf(e)} ${e.dayPeriod} ${e.timeZoneName}`;
 }
 
-// Zones offered in the event form (all are valid Rails time zones).
+// Zones offered in the event form. Each must be in Rails' ActiveSupport::TimeZone::MAPPING
+// (checked by test/models/event_time_zones_test.rb).
 export const TIME_ZONES = [
   ["America/New_York", "Eastern (New York)"],
   ["America/Chicago", "Central (Chicago)"],
   ["America/Denver", "Mountain (Denver)"],
   ["America/Phoenix", "Arizona (Phoenix)"],
   ["America/Los_Angeles", "Pacific (Los Angeles)"],
-  ["America/Anchorage", "Alaska (Anchorage)"],
+  ["America/Juneau", "Alaska"],
   ["Pacific/Honolulu", "Hawaii (Honolulu)"],
   ["Europe/London", "London"],
 ];
