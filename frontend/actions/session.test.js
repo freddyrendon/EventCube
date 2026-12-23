@@ -1,0 +1,43 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import configureStore from "../store/store";
+import * as LikeUtil from "../util/like_util";
+import { login, logout, signup } from "./session";
+
+vi.mock("../util/session", () => ({
+  logIn: vi.fn(() => Promise.resolve({ id: 1, email: "demo@user.com" })),
+  signUp: vi.fn(() => Promise.resolve({ id: 2, email: "new@user.com" })),
+  logOut: vi.fn(() => Promise.resolve({})),
+}));
+vi.mock("../util/like_util", () => ({
+  fetchLikes: vi.fn(() => Promise.resolve({ 4: { id: 4, event_id: 7, user_id: 1 } })),
+}));
+
+describe("session actions", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("loads the user's saved events once after logging in", async () => {
+    const store = configureStore();
+
+    await store.dispatch(login({ email: "demo@user.com", password: "x" }));
+
+    expect(LikeUtil.fetchLikes).toHaveBeenCalledTimes(1);
+    expect(store.getState().entities.likes[4]).toBeTruthy();
+  });
+
+  it("loads saved events after signing up", async () => {
+    const store = configureStore();
+
+    await store.dispatch(signup({ email: "new@user.com" }));
+
+    expect(LikeUtil.fetchLikes).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets saved events on logout", async () => {
+    const store = configureStore({ session: { currentUser: { id: 1 } }, entities: { users: {}, events: {}, likes: { 4: { id: 4 } } } });
+
+    await store.dispatch(logout());
+
+    expect(store.getState().entities.likes).toEqual({});
+    expect(store.getState().session.currentUser).toBeNull();
+  });
+});

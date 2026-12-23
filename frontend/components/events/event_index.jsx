@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from 'react-router-dom';
-import Likes from '../likes/likes_container';
+import { useHistory, useLocation } from 'react-router-dom';
+import SaveButton from '../likes/save_button';
 import { formatEventDate, formatEventTime } from '../../util/event_time';
 
 function EventIndex(props) {
@@ -8,6 +8,7 @@ function EventIndex(props) {
     const [eventsPerPage] = useState(8);
 
     const location = useLocation();
+    const history = useHistory();
     const query = new URLSearchParams(location.search);
     const searchTerm = query.get('search');
 
@@ -31,7 +32,6 @@ function EventIndex(props) {
         <div className="events-loco" key={event.id}
             onClick={() => { window.location.href = `/#/events/${event.id}` }}>
             <img className="momo-pic" src={event.photoUrl} alt="" />
-                {/* <Likes className="like-index" eventId={event.id} /> */}
             <div className="momo">
                 <div className="event_title">
                     {event.event_title}
@@ -42,7 +42,7 @@ function EventIndex(props) {
                 <div className="event_location">
                     {event.venue_name} · {event.city}
                 </div>
-                <Likes eventId={event.id} />
+                <SaveButton eventId={event.id} onLoginRequired={() => history.push('/login')} />
             </div>
         </div>
     ));
