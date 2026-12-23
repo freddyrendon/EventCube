@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import Loading from "../common/loading";
+import ErrorState from "../common/error_state";
 import { Link } from "react-router-dom";
 import { fetchMyEvents } from "../../util/organizer_util";
 import { formatEventDate, formatEventTime } from "../../util/event_time";
@@ -7,7 +9,7 @@ import { formatMoney } from "../../util/money";
 export function SoldBar({ sold, capacity }) {
   const percent = capacity > 0 ? Math.round((sold / capacity) * 100) : 0;
   return (
-    <div className="sold-bar" role="progressbar" aria-label="Tickets sold" aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={sold}>
+    <div className="sold-bar" role="progressbar" aria-label="Tickets sold" aria-valuemin={0} aria-valuemax={Math.max(capacity, 1)} aria-valuenow={sold}>
       <div className="sold-bar-fill" style={{ width: `${percent}%` }} />
     </div>
   );
@@ -48,10 +50,11 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => { fetchMyEvents().then(setData).catch(() => setFailed(true)); }, []);
+  const load = () => { setFailed(false); fetchMyEvents().then(setData).catch(() => setFailed(true)); };
+  useEffect(load, []);
 
-  if (failed) return <div className="organizer"><p>Your events couldn't be loaded. Please try again.</p></div>;
-  if (!data) return <div className="organizer" aria-busy="true" />;
+  if (failed) return <div className="organizer"><ErrorState message="Your events couldn't be loaded." onRetry={load} /></div>;
+  if (!data) return <div className="organizer"><Loading label="Loading your events" /></div>;
 
   return (
     <div className="organizer">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import Loading from "../common/loading";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faEdit, faCalendar, faLocationDot } from "@fortawesome/free-solid-svg-icons";
@@ -27,7 +28,7 @@ function EventShow(props) {
   const { event } = props;
 
   if (!event) {
-    if (!notFound) return null;
+    if (!notFound) return <Loading label="Loading event" />;
     return (
       <div className="event-not-found">
         <h1>We couldn't find that event.</h1>
@@ -56,7 +57,7 @@ function EventShow(props) {
       </div>
 
       <div className="event-layout">
-        <main className="event-main">
+        <div className="event-main">
           {event.category && (
             <Link to={`/events?category=${event.category.slug}`} className="event-category-chip">{event.category.title}</Link>
           )}
@@ -102,7 +103,7 @@ function EventShow(props) {
             <h2>About this event</h2>
             <p className="event-body">{event.event_body}</p>
           </section>
-        </main>
+        </div>
 
         <aside className="event-sidebar">
           <p className="event-sidebar-when">{when}</p>
