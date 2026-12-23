@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import Likes from "../likes/likes_container";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { formatEventRange } from "../../util/event_time";
 
 
 
@@ -76,15 +77,16 @@ function EventShow(props) {
                                         <div className="show-date-time">
                                             Date and time
                                             <br />
-                                            {props.event.event_start_date}
-                                            <br />
-                                            {props.event.event_start_time}
+                                            {formatEventRange(props.event.starts_at, props.event.ends_at, props.event.time_zone)}
                                             <br />
                                         </div>
                                         <div className="show-location">
                                             Location
                                             <br />
-                                            {props.event.location}
+                                            {props.event.venue_name}
+                                            {props.event.address && <><br />{props.event.address}</>}
+                                            <br />
+                                            {props.event.city}
                                         </div>
                                   
 

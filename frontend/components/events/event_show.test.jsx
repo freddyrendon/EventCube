@@ -12,7 +12,11 @@ const event = {
   host: { id: 1, first_name: "Demo" },
   event_title: "Rooftop Jazz",
   event_body: "Live jazz on the roof",
-  location: "Brooklyn, NY",
+  venue_name: "The Roof",
+  city: "Brooklyn",
+  time_zone: "America/New_York",
+  starts_at: "2027-01-17T00:00:00Z",
+  ends_at: "2027-01-17T03:00:00Z",
   photoUrl: null,
 };
 
@@ -65,5 +69,11 @@ describe("EventShow", () => {
     );
 
     expect(fetchEvent).toHaveBeenLastCalledWith("8");
+  });
+
+  it("shows the schedule in the event's time zone", () => {
+    renderShow(null);
+
+    expect(screen.queryByText(/Sat, Jan 16 · 7:00 – 10:00 PM EST/)).not.toBeNull();
   });
 });

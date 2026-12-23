@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from 'react-router-dom';
 import CategorySelect from './category_select';
+import ScheduleVenueFields from './schedule_venue_fields';
+import { defaultTimeZone } from '../../util/event_time';
 
 
 
@@ -12,9 +14,12 @@ class CreateEvent extends React.Component {
             category_id: "",
             event_title: "",
             event_body: "",
-            location: "",
-            event_start_date: "", 
-            event_start_time: "",
+            time_zone: defaultTimeZone(),
+            starts_at_local: "",
+            ends_at_local: "",
+            venue_name: "",
+            address: "",
+            city: "",
             photoUrl: null
         };
         this.update = this.update.bind(this);
@@ -44,9 +49,12 @@ class CreateEvent extends React.Component {
         formData.append('event[category_id]', this.state.category_id);
         formData.append('event[event_title]', this.state.event_title);
         formData.append('event[event_body]', this.state.event_body);
-        formData.append('event[location]', this.state.location);
-        formData.append('event[event_start_date]', this.state.event_start_date); 
-        formData.append('event[event_start_time]', this.state.event_start_time);
+        formData.append('event[time_zone]', this.state.time_zone);
+        formData.append('event[starts_at_local]', this.state.starts_at_local);
+        formData.append('event[ends_at_local]', this.state.ends_at_local);
+        formData.append('event[venue_name]', this.state.venue_name);
+        formData.append('event[address]', this.state.address);
+        formData.append('event[city]', this.state.city);
         formData.append('event[photo]', this.state.photoUrl); 
 
 
@@ -87,43 +95,10 @@ class CreateEvent extends React.Component {
                                 />
                             </div>
 
-                        <div className='form-location'>
-                            <div className='form-info-input'>
-                                <label className='form-label'>Event Location</label>
-                                <br />
-                                <input
-                                    className='form-input-text'
-                                    type="text"
-                                    placeholder="Enter location"
-                                    onChange={this.update('location')}
-                                    value={this.state.location}
-                                />
-                            </div>
-                        </div>
-                        <div className='form-date'>
-                            <div className='form-info-input'>
-                                <label className='form-label'>Event Date</label>
-                                <br />
-                                <input
-                                    className='form-input'
-                                    type="date"
-                                    onChange={this.update('event_start_date')}
-                                    value={this.state.event_start_date}
-                                />
-                            </div>
-                        </div>
-                        <div className='form-time'>
-                            <div className='form-info-input'>
-                                <label className='form-label'>Event Start Time</label>
-                                <br />
-                                <input
-                                    className='form-input'
-                                    type="time"
-                                    onChange={this.update('event_start_time')}
-                                    value={this.state.event_start_time}
-                                />
-                            </div>
-                        </div>
+                        <ScheduleVenueFields
+                            values={this.state}
+                            onChange={(name, value) => this.setState({ [name]: value })}
+                        />
                         <div>
                         <label className="form-label"> Select Category</label>
                             <br />
