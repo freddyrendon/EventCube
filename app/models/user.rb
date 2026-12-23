@@ -73,6 +73,8 @@ class User < ApplicationRecord
     foreign_key: :host_id,
     class_name: :Event
 
+    has_many :orders, dependent: :destroy
+
     has_many :likes,
     primary_key: :id,
     foreign_key: :user_id,

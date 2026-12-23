@@ -59,4 +59,16 @@ class DemoSeedTest < ActiveSupport::TestCase
       assert_operator event.reload.starts_at, :>, Time.current
     end
   end
+
+  test "every demo event has tickets, and reruns don't duplicate them" do
+    DemoSeed.run!
+    counts = TicketType.count
+
+    DemoSeed.run!
+
+    assert Event.where(seeded: true).all? { |event| event.ticket_types.any? }
+    assert_equal counts, TicketType.count
+    assert TicketType.where(price_cents: 0).exists?, "some free events"
+    assert TicketType.where("price_cents > 0").exists?, "some paid events"
+  end
 end

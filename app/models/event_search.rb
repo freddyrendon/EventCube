@@ -49,7 +49,7 @@ class EventSearch
   end
 
   def base
-    Event.includes(:user, :category).with_attached_photo.order(:starts_at, :id)
+    Event.includes(*Event::JSON_INCLUDES).with_attached_photo.order(:starts_at, :id)
   end
 
   def upcoming

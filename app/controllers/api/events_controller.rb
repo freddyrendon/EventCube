@@ -63,7 +63,8 @@ class Api::EventsController < ApplicationController
       :venue_name,
       :address,
       :city,
-      :photo
+      :photo,
+      ticket_types_attributes: [ :id, :name, :price_cents, :quantity, :sales_end_at_local, :_destroy ]
     ).tap do |permitted|
       # The forms send "undefined" or the current photo URL when no new file was
       # picked; only an actual upload should replace the photo.
