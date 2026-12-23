@@ -69,4 +69,25 @@ class TicketTypeTest < ActiveSupport::TestCase
     assert_equal Time.utc(2027, 1, 10, 23), type.sales_end_at
     assert_equal "2027-01-10T18:00", type.sales_end_at_local
   end
+
+  test "resending the same sales end doesn't mark the ticket changed (the form sends every row)" do
+    type = build(sales_end_at_local: "2027-01-10T18:00")
+    type.save!
+    type.reload
+
+    type.sales_end_at_local = "2027-01-10T18:00"
+    assert_not type.changed?
+
+    type.sales_end_at_local = "2027-01-11T18:00"
+    assert type.changed?
+  end
+
+  test "resending a blank sales end for a ticket without one doesn't mark it changed" do
+    type = build
+    type.save!
+    type.reload
+
+    type.sales_end_at_local = ""
+    assert_not type.changed?
+  end
 end

@@ -12,6 +12,9 @@ const luminance = (hex) => {
 };
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 
+// Inputs whose focus ring is drawn on a wrapper instead; the wrapper rule must exist and draw one.
+const RING_ON_WRAPPER = { ".hero-search input:focus": ".hero-search:focus-within" };
+
 describe("style guard", () => {
   it("text colors meet WCAG AA on white", () => {
     ["text", "muted", "primary", "accent-text", "danger", "success"].forEach((name) =>
@@ -25,8 +28,16 @@ describe("style guard", () => {
 
   it("never removes a focus outline without a replacement", () => {
     const bad = sheets.flatMap(([f, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-      .filter(([, sel, body]) => /:focus/.test(sel) && /outline:\s*none/.test(body) && !/box-shadow/.test(body) && !/^\s*main:focus/.test(sel))
+      .filter(([, sel, body]) => /:focus/.test(sel) && /outline:\s*none/.test(body) && !/box-shadow:(?!\s*none)/.test(body) && !/^\s*main:focus/.test(sel) && !RING_ON_WRAPPER[sel.trim()])
       .map(([, sel]) => `${f}: ${sel.trim()}`));
     expect(bad).toEqual([]);
+  });
+
+  it("draws the ring on the wrapper for inputs that hand their focus ring to it", () => {
+    const all = sheets.map(([, css]) => css).join("\n");
+    Object.values(RING_ON_WRAPPER).forEach((wrapper) => {
+      const rule = all.match(new RegExp(`${wrapper.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
+      expect(rule && /box-shadow:(?!\s*none)/.test(rule[1]), wrapper).toBe(true);
+    });
   });
 });

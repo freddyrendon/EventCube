@@ -32,4 +32,8 @@ class StorageConfigTest < ActiveSupport::TestCase
     service = ActiveStorage::Service.configure(:r2, { r2: config.symbolize_keys })
     assert_equal "when_required", service.client.client.config.request_checksum_calculation
   end
+
+  test "image variants are off, since the app never makes them (no ruby-vips needed)" do
+    assert_equal :disabled, Rails.application.config.active_storage.variant_processor
+  end
 end

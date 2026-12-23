@@ -24,4 +24,14 @@ class RenderBlueprintTest < ActiveSupport::TestCase
   test "builds with the same Node version as CI" do
     assert_equal Rails.root.join(".node-version").read.strip, env("NODE_VERSION")["value"]
   end
+
+  test "the build compiles JS and CSS once, through assets:precompile" do
+    script = Rails.root.join("bin/render-build.sh").read
+    assert_includes script, "assets:precompile"
+    assert_no_match(/npm run build/, script, "jsbundling/cssbundling already build inside assets:precompile")
+  end
+
+  test "runs a single Puma process to fit the free tier's memory" do
+    assert_equal "0", env("WEB_CONCURRENCY")["value"]
+  end
 end
