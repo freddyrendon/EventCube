@@ -16,7 +16,7 @@
 .right {
     position: fixed;
     right: 0;
-    background-image: url('ninaboesch2edit.png');
+    background: linear-gradient(150deg, var(--primary) 0%, #2a1f7a 60%, var(--ink) 100%);
     background-repeat: no-repeat;
     background-position: left bottom;
     background-size: auto 100%;
@@ -36,7 +36,7 @@
         font-weight: bold;
         font-size: 36px;
         text-decoration: none;
-        color: #F7682F;
+        color: var(--accent);
     }
 }
 
@@ -52,7 +52,7 @@
 
 .session-form {
     box-sizing: border-box;
-    font-family: Raleway-Black;
+    font-family: var(--font);
     background-color: rgb(255, 255, 255);
 }
 
@@ -85,7 +85,7 @@ form {
 }
 
 .formButton {
-    background-color: #d1410c;
+    background-color: var(--primary);
     color: white;
     padding: 16px 20px;
     margin: 8px 0;
