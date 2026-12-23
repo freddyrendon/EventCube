@@ -1,5 +1,5 @@
 .event-show-struct {
-    font-family: 'Roboto', sans-serif;
+    font-family: var(--font);
     color: #333;
     background-color: #f6f6f6;
 }
@@ -140,60 +140,60 @@
 .demo-event-note {
     margin: 12px 0;
     font-size: 14px;
-    color: #6f7287;
+    color: var(--muted);
 }
 
 // Phase 3 event page
 .event-page { max-width: 1100px; margin: 0 auto 64px; padding: 0 20px; }
-.event-hero { margin: 24px 0; border-radius: 12px; overflow: hidden; background: #eeedf2; }
+.event-hero { margin: 24px 0; border-radius: 12px; overflow: hidden; background: var(--line); }
 .event-hero-image { display: block; width: 100%; max-height: 420px; object-fit: cover; }
 .event-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
 @media (max-width: 800px) { .event-layout { grid-template-columns: 1fr; } }
 .event-category-chip {
     display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 999px;
-    background: #fbeee8; color: #d1410c; font-size: 13px; font-weight: 600; text-decoration: none;
+    background: #fbeee8; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none;
 }
-.event-page .basics-title { font-size: 36px; font-weight: 800; color: #1e0a3c; line-height: 1.2; margin: 0 0 8px; }
-.event-host { color: #6f7287; margin: 0 0 16px; }
+.event-page .basics-title { font-size: 36px; font-weight: 800; color: var(--ink); line-height: 1.2; margin: 0 0 8px; }
+.event-host { color: var(--muted); margin: 0 0 16px; }
 .event-host-actions { display: flex; gap: 12px; margin-bottom: 16px; }
-.event-section { margin-top: 32px; color: #39364f; line-height: 1.6; }
-.event-section h2 { font-size: 20px; font-weight: 700; color: #1e0a3c; margin-bottom: 8px; }
+.event-section { margin-top: 32px; color: var(--text); line-height: 1.6; }
+.event-section h2 { font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
 .event-section p { margin: 0; }
-.event-section a { color: #d1410c; font-weight: 600; }
+.event-section a { color: var(--primary); font-weight: 600; }
 .event-venue { font-weight: 600; }
 .event-body { white-space: pre-line; }
 .event-sidebar {
-    position: sticky; top: 24px; padding: 24px; border: 1px solid #eeedf2; border-radius: 8px;
+    position: sticky; top: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
-.event-sidebar-when { font-weight: 700; color: #1e0a3c; margin: 0 0 4px; }
-.event-sidebar-where { color: #6f7287; margin: 0 0 16px; }
+.event-sidebar-when { font-weight: 700; color: var(--ink); margin: 0 0 4px; }
+.event-sidebar-where { color: var(--muted); margin: 0 0 16px; }
 .event-sidebar-save { display: flex; align-items: center; gap: 8px; }
 .event-sidebar-save .like-button { border: 0; background: none; cursor: pointer; font-size: 20px; }
 .event-not-found { max-width: 600px; margin: 80px auto; text-align: center; }
 .event-not-found h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
-.event-not-found a { color: #d1410c; font-weight: 600; }
+.event-not-found a { color: var(--primary); font-weight: 600; }
 
 // Phase 4 tickets panel
-.tickets-panel { margin: 16px 0; padding-top: 16px; border-top: 1px solid #eeedf2; }
-.tickets-heading { font-size: 18px; font-weight: 700; color: #1e0a3c; margin: 0 0 8px; }
+.tickets-panel { margin: 16px 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.tickets-heading { font-size: 18px; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
 .ticket-types { list-style: none; padding: 0; margin: 0; }
 .ticket-type { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f2f7; }
-.ticket-type-name { margin: 0; font-weight: 600; color: #1e0a3c; }
-.ticket-type-price { margin: 0; color: #39364f; font-size: 14px; }
-.ticket-type-left { margin: 2px 0 0; color: #d1410c; font-size: 12px; font-weight: 600; }
-.ticket-type-status { font-size: 13px; color: #6f7287; font-weight: 600; }
+.ticket-type-name { margin: 0; font-weight: 600; color: var(--ink); }
+.ticket-type-price { margin: 0; color: var(--text); font-size: 14px; }
+.ticket-type-left { margin: 2px 0 0; color: var(--primary); font-size: 12px; font-weight: 600; }
+.ticket-type-status { font-size: 13px; color: var(--muted); font-weight: 600; }
 .ticket-stepper { display: flex; align-items: center; gap: 10px; }
 .ticket-stepper button {
-    width: 32px; height: 32px; border-radius: 50%; border: 1px solid #dbdae3; background: #fff;
-    font-size: 18px; line-height: 1; cursor: pointer; color: #1e0a3c;
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff;
+    font-size: 18px; line-height: 1; cursor: pointer; color: var(--ink);
 }
 .ticket-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
 .ticket-stepper span { min-width: 16px; text-align: center; font-weight: 600; }
-.tickets-total { margin: 12px 0 4px; font-weight: 700; color: #1e0a3c; }
-.tickets-demo-note, .tickets-note { margin: 4px 0; font-size: 13px; color: #6f7287; }
+.tickets-total { margin: 12px 0 4px; font-weight: 700; color: var(--ink); }
+.tickets-demo-note, .tickets-note { margin: 4px 0; font-size: 13px; color: var(--muted); }
 .tickets-checkout {
     width: 100%; margin-top: 12px; height: 44px; border: 0; border-radius: 4px;
-    background: #d1410c; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
 }
 .tickets-checkout:disabled { background: #e8b4a0; cursor: not-allowed; }

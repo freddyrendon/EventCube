@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { login, logout } from "../../actions/session";
+import Logo from "../brand/logo";
 
 export const DEMO_USER = { email: "demo@user.com", password: "demouser" };
 
@@ -19,7 +20,7 @@ export default function NavBar() {
 
   return (
     <div className="navBar">
-      <Link to="/" className="logo">eventcube</Link>
+      <Logo />
 
       <form className="nav-form" role="search" onSubmit={submitSearch}>
         <input className="navbar-search" type="search" placeholder="Search Events" aria-label="Search events"
