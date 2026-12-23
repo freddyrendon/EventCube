@@ -20,4 +20,8 @@ class RenderBlueprintTest < ActiveSupport::TestCase
     %w[R2_ACCOUNT_ID R2_BUCKET R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY].each { |key| assert_equal false, env(key)["sync"], key }
     assert_nil web.fetch("envVars").find { |v| v["key"] == "RAILS_MASTER_KEY" }
   end
+
+  test "builds with the same Node version as CI" do
+    assert_equal Rails.root.join(".node-version").read.strip, env("NODE_VERSION")["value"]
+  end
 end
