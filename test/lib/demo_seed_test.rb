@@ -22,6 +22,18 @@ class DemoSeedTest < ActiveSupport::TestCase
     assert seeded.all? { |event| event.image_url.start_with?("https://picsum.photos/seed/") }
   end
 
+  test "the demo host's events already have sales and attendees, without duplicates on reseed" do
+    DemoSeed.run!
+    DemoSeed.run!
+
+    demo = User.find_by!(email: "demo@user.com")
+    hosted = Event.where(seeded: true, host_id: demo.id)
+    orders = Order.active.where(event: hosted)
+    assert_operator orders.distinct.count(:event_id), :>=, 4
+    assert orders.none? { |order| order.user_id == demo.id }
+    assert_equal orders.count, orders.distinct.count(%i[event_id user_id].map { |c| "orders.#{c}" }.join(" || '-' || "))
+  end
+
   test "running it twice doesn't duplicate anything" do
     DemoSeed.run!
     counts = [ Event.count, User.count, Category.count ]

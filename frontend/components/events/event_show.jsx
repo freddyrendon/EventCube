@@ -43,7 +43,7 @@ function EventShow(props) {
   const removeEvent = () => {
     setActionError(null);
     props.deleteEvent(event.id)
-      .then(() => props.history.push("/events"))
+      .then(() => props.history.push("/organizer"))
       .catch((err) => setActionError(firstMessage(err, "The event couldn't be deleted. Please try again.")));
   };
 
@@ -67,6 +67,10 @@ function EventShow(props) {
             <p className="demo-event-note">
               This is a demo event, so it can't be edited or deleted. Create your own to try editing.
             </p>
+          )}
+
+          {isHost && (
+            <p><Link to={`/organizer/events/${event.id}`} className="manage-link">Manage event</Link></p>
           )}
 
           {isHost && !event.seeded && (
