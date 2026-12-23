@@ -142,3 +142,34 @@
     font-size: 14px;
     color: #6f7287;
 }
+
+// Phase 3 event page
+.event-page { max-width: 1100px; margin: 0 auto 64px; padding: 0 20px; }
+.event-hero { margin: 24px 0; border-radius: 12px; overflow: hidden; background: #eeedf2; }
+.event-hero-image { display: block; width: 100%; max-height: 420px; object-fit: cover; }
+.event-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
+@media (max-width: 800px) { .event-layout { grid-template-columns: 1fr; } }
+.event-category-chip {
+    display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 999px;
+    background: #fbeee8; color: #d1410c; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.event-page .basics-title { font-size: 36px; font-weight: 800; color: #1e0a3c; line-height: 1.2; margin: 0 0 8px; }
+.event-host { color: #6f7287; margin: 0 0 16px; }
+.event-host-actions { display: flex; gap: 12px; margin-bottom: 16px; }
+.event-section { margin-top: 32px; color: #39364f; line-height: 1.6; }
+.event-section h2 { font-size: 20px; font-weight: 700; color: #1e0a3c; margin-bottom: 8px; }
+.event-section p { margin: 0; }
+.event-section a { color: #d1410c; font-weight: 600; }
+.event-venue { font-weight: 600; }
+.event-body { white-space: pre-line; }
+.event-sidebar {
+    position: sticky; top: 24px; padding: 24px; border: 1px solid #eeedf2; border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.event-sidebar-when { font-weight: 700; color: #1e0a3c; margin: 0 0 4px; }
+.event-sidebar-where { color: #6f7287; margin: 0 0 16px; }
+.event-sidebar-save { display: flex; align-items: center; gap: 8px; }
+.event-sidebar-save .like-button { border: 0; background: none; cursor: pointer; font-size: 20px; }
+.event-not-found { max-width: 600px; margin: 80px auto; text-align: center; }
+.event-not-found h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.event-not-found a { color: #d1410c; font-weight: 600; }

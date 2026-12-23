@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import EventShow from "./event_show";
 
@@ -18,6 +18,8 @@ const event = {
   starts_at: "2027-01-17T00:00:00Z",
   ends_at: "2027-01-17T03:00:00Z",
   photoUrl: null,
+  address: "5 Pier Rd",
+  category: { id: 1, title: "Music", slug: "music" },
 };
 
 function renderShow(currentUser, overrides = {}) {
@@ -74,7 +76,7 @@ describe("EventShow", () => {
   it("shows the schedule in the event's time zone", () => {
     renderShow(null);
 
-    expect(screen.queryByText(/Sat, Jan 16 · 7:00 – 10:00 PM EST/)).not.toBeNull();
+    expect(screen.getAllByText(/Sat, Jan 16 · 7:00 – 10:00 PM EST/).length).toBeGreaterThan(0);
   });
 
   it("tells the host a demo event can't be changed instead of showing Edit/Delete", () => {
@@ -88,5 +90,35 @@ describe("EventShow", () => {
     expect(screen.queryByText(/Edit Event/)).toBeNull();
     expect(screen.queryByText(/Delete Event/)).toBeNull();
     expect(screen.getByText(/demo event/i)).not.toBeNull();
+  });
+
+  it("says the event wasn't found instead of showing a blank page", async () => {
+    renderShow(null, { event: undefined, fetchEvent: vi.fn(() => Promise.reject({ status: 404, responseJSON: ["Event does not exist"] })) });
+
+    expect(await screen.findByText("We couldn't find that event.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Browse events" }).getAttribute("href")).toBe("/events");
+  });
+
+  it("shows why a delete failed and stays on the page", async () => {
+    const push = vi.fn();
+    renderShow({ id: 1 }, {
+      history: { push },
+      deleteEvent: vi.fn(() => Promise.reject({ status: 422, responseJSON: ["Your session expired. Refresh the page and try again."] })),
+    });
+
+    fireEvent.click(screen.getByText(/Delete Event/));
+
+    expect(await screen.findByText("Your session expired. Refresh the page and try again.")).toBeTruthy();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("gives a visitor the host, category, address and a map link", () => {
+    renderShow(null);
+
+    expect(screen.getByText("By Demo")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Music" }).getAttribute("href")).toBe("/events?category=music");
+    expect(screen.getByText("5 Pier Rd")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "View map" }).getAttribute("href"))
+      .toBe("https://www.google.com/maps/search/?api=1&query=The%20Roof%2C%205%20Pier%20Rd%2C%20Brooklyn");
   });
 });
