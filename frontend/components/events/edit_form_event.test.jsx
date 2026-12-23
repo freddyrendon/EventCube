@@ -4,6 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import EditEvent from "./edit_form_event";
 
+vi.mock("../../util/category_util", () => ({ fetchCategories: () => Promise.resolve([]) }));
+
 const event = {
   id: 7,
   host_id: 1,

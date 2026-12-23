@@ -7,7 +7,9 @@ export default function CategorySelect({ value, onChange, className = "form-inpu
 
   useEffect(() => {
     let active = true;
-    fetchCategories().then((list) => active && setCategories(list));
+    fetchCategories()
+      .then((list) => active && setCategories(list))
+      .catch(() => active && setCategories([]));
     return () => { active = false; };
   }, []);
 

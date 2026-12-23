@@ -1,15 +1,17 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import CategorySelect from "./category_select";
 
-vi.mock("../../util/category_util", () => ({
-  fetchCategories: () =>
-    Promise.resolve([
-      { id: 6, title: "Business", slug: "business" },
-      { id: 1, title: "Music", slug: "music" },
-    ]),
-}));
+const { fetchCategories } = vi.hoisted(() => ({ fetchCategories: vi.fn() }));
+vi.mock("../../util/category_util", () => ({ fetchCategories }));
+
+beforeEach(() => {
+  fetchCategories.mockResolvedValue([
+    { id: 6, title: "Business", slug: "business" },
+    { id: 1, title: "Music", slug: "music" },
+  ]);
+});
 
 describe("CategorySelect", () => {
   it("lists categories from the API after a placeholder", async () => {
@@ -32,5 +34,14 @@ describe("CategorySelect", () => {
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "1" } });
 
     expect(onChange).toHaveBeenCalledWith("1");
+  });
+
+  it("still renders the placeholder when categories fail to load", async () => {
+    fetchCategories.mockRejectedValueOnce({ status: 500, responseJSON: null });
+
+    render(<CategorySelect value="" onChange={() => {}} />);
+    await Promise.resolve();
+
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Choose a category"]);
   });
 });
