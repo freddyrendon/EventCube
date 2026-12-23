@@ -3,6 +3,7 @@ import {
     logOut,
     signUp
 } from '../util/session';
+import { fetchLikes, clearLikes } from './like_action';
 
 /// const 
 export const RECEIVE_CURRENT_USER = 'RECEIVE_CURRENT_USER';
@@ -33,25 +34,28 @@ export const clearErrors = () => ({
 //// thunks 
 
 export const signup = user => dispatch => (
-    signUp(user).then(user => (
-        dispatch(receiveCurrentUser(user))
-    ), err => (
+    signUp(user).then(user => {
+        dispatch(receiveCurrentUser(user));
+        return dispatch(fetchLikes());
+    }, err => (
         dispatch(receiveErrors(err.responseJSON))
     ))
 );
 
 export const login = user => dispatch => (
-    logIn(user).then(user => { 
-        dispatch(receiveCurrentUser(user))
+    logIn(user).then(user => {
+        dispatch(receiveCurrentUser(user));
+        return dispatch(fetchLikes());
     }, err => (
         dispatch(receiveErrors(err.responseJSON))
     ))
 );
 
 export const logout = () => dispatch => (
-    logOut().then(() => (
-        dispatch(logoutCurrentUser())
-    ))
+    logOut().then(() => {
+        dispatch(clearLikes());
+        dispatch(logoutCurrentUser());
+    })
 );
 
 export const removeErrors = () => dispatch => (

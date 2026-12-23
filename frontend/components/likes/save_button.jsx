@@ -1,0 +1,35 @@
+import React from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faHeart as solidHeart } from "@fortawesome/free-solid-svg-icons";
+import { faHeart as regularHeart } from "@fortawesome/free-regular-svg-icons";
+import { createLike, deleteLike } from "../../actions/like_action";
+
+// Heart toggle for one event. Likes are loaded once per visit (see eventcube.jsx and the
+// session actions), so this only reads the store.
+export default function SaveButton({ eventId, onLoginRequired }) {
+  const dispatch = useDispatch();
+  const userId = useSelector((state) => state.session.currentUser?.id);
+  const like = useSelector((state) =>
+    Object.values(state.entities.likes).find((l) => l.event_id === eventId && l.user_id === userId)
+  );
+
+  const handleClick = (e) => {
+    e.stopPropagation();
+    if (!userId) {
+      onLoginRequired?.();
+      return;
+    }
+    if (like) dispatch(deleteLike(like.id));
+    else dispatch(createLike({ event_id: eventId }));
+  };
+
+  return (
+    <button type="button" className="button-icon like-button" onClick={handleClick}
+      aria-pressed={like ? "true" : "false"} aria-label={like ? "Unsave event" : "Save event"}>
+      {like
+        ? <FontAwesomeIcon icon={solidHeart} style={{ color: "#d1410c" }} />
+        : <FontAwesomeIcon icon={regularHeart} style={{ color: "#6f7287" }} />}
+    </button>
+  );
+}

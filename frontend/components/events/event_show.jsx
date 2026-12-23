@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import Likes from "../likes/likes_container";
+import SaveButton from "../likes/save_button";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { formatEventRange } from "../../util/event_time";
@@ -63,7 +63,7 @@ function EventShow(props) {
                                         </>
                                     )}
 
-                                    <Likes eventId={props?.event?.id}/>
+                                    <SaveButton eventId={props.event.id} onLoginRequired={() => props.history.push("/login")} />
 
                                 </div>
 

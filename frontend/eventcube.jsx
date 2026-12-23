@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import Root from "./components/root";
 import configureStore from "./store/store";
+import { fetchLikes } from "./actions/like_action";
 
 document.addEventListener("DOMContentLoaded", () => {
   let preloadedState = {};
@@ -11,5 +12,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const store = configureStore(preloadedState);
+  // Saved events are loaded once per visit; hearts read them from the store.
+  if (preloadedState.session) store.dispatch(fetchLikes()).catch(() => {});
+
   createRoot(document.getElementById("root")).render(<Root store={store} />);
 });

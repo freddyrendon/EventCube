@@ -14,7 +14,6 @@ import EventIndexContainer from "./events/event_index_container"
 import EventShow from "./events/events_show_container";
 import CreateEventFormContainer from "./events/create_form_event_container"
 import EditEventFormContainer from "./events/edit_form_event_container"
-import LikeContainer from "./likes/likes_container"
 
 
 import Home from "./homepage/home";
@@ -35,7 +34,6 @@ const App = (props) => {
         <ProtectedRoute exact path='/events/Editform/:eventId' component={EditEventFormContainer} />
         <ProtectedRoute exact path="/events" component={EventIndexContainer} />
         <ProtectedRoute path="/events/:eventId" component={EventShow} />
-        <ProtectedRoute path="/:myId/likes/events" component={LikeContainer} />
 
       </Switch>
     </div>

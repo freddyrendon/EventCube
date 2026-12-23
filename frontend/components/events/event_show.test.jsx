@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import EventShow from "./event_show";
 
-vi.mock("../likes/likes_container", () => ({ default: () => null }));
+vi.mock("../likes/save_button", () => ({ default: () => null }));
 
 const event = {
   id: 7,
