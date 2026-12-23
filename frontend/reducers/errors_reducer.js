@@ -1,4 +1,4 @@
-import { combineReducers } from "redux";
+import { combineReducers } from "@reduxjs/toolkit";
 
 import sessionErrorsReducer from "./session_errors_reducer";
 import eventErrorsReducer from "./event_errors_reducer";

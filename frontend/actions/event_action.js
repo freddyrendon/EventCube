@@ -8,7 +8,7 @@ export const REMOVE_EVENT_ERRORS = 'REMOVE_EVENT_ERRORS'
 export const RECEIVE_GENRES = 'RECEIVE_GENRES'
 
  // response: { events: [...], page, total_pages, total_count, cities }
- const receiveEvents = ({ events, ...meta }) => ({
+export const receiveEvents = ({ events, ...meta }) => ({
     type: RECEIVE_EVENTS,
     events,
     meta

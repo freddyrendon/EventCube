@@ -1,4 +1,4 @@
-import { combineReducers } from "redux";
+import { combineReducers } from "@reduxjs/toolkit";
 import usersReducer from "./user_reducer";
 import eventsReducer from "./events_reducer"
 import likesReducer from "./likes_reducer";
