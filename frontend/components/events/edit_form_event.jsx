@@ -1,6 +1,9 @@
 import React from "react";
 import { Link } from 'react-router-dom';
 import CategorySelect from './category_select';
+import FormErrors from './form_errors';
+import { RECEIVE_EVENT } from '../../actions/event_action';
+import ScheduleVenueFields from './schedule_venue_fields';
 
 
 
@@ -12,9 +15,12 @@ class EditEvent extends React.Component {
             category_id: this.props.event.category_id,
             event_title: this.props.event.event_title,
             event_body: this.props.event.event_body,
-            location: this.props.event.location,
-            event_start_date: this.props.event.event_start_date,
-            event_start_time: this.props.event.event_start_time,
+            time_zone: this.props.event.time_zone ?? "",
+            starts_at_local: this.props.event.starts_at_local ?? "",
+            ends_at_local: this.props.event.ends_at_local ?? "",
+            venue_name: this.props.event.venue_name ?? "",
+            address: this.props.event.address ?? "",
+            city: this.props.event.city ?? "",
             photoUrl: this.props.event.photoUrl
         };
       
@@ -26,6 +32,10 @@ class EditEvent extends React.Component {
 
     componentDidMount() {
         window.scrollTo(0, 0);
+    }
+
+    componentWillUnmount() {
+        if (this.props.clearEventErrors) this.props.clearEventErrors();
     }
 
     update(field) {
@@ -45,22 +55,23 @@ class EditEvent extends React.Component {
         formData.append('event[category_id]', this.state.category_id);
         formData.append('event[event_title]', this.state.event_title);
         formData.append('event[event_body]', this.state.event_body);
-        formData.append('event[location]', this.state.location);
-        formData.append('event[event_start_date]', this.state.event_start_date);
-        formData.append('event[event_start_time]', this.state.event_start_time);
+        formData.append('event[time_zone]', this.state.time_zone);
+        formData.append('event[starts_at_local]', this.state.starts_at_local);
+        formData.append('event[ends_at_local]', this.state.ends_at_local);
+        formData.append('event[venue_name]', this.state.venue_name);
+        formData.append('event[address]', this.state.address);
+        formData.append('event[city]', this.state.city);
         formData.append('event[photo]', this.state.photoUrl); 
 
 
 
         this.props.updateEvent(formData,this.props.event.id)
             .then(response => {
-                if (this.props.formType === 'Create an event') {
-                    this.props.history.push(`/`);
+                // The thunk resolves with the dispatched action, success or not.
+                if (response && response.type === RECEIVE_EVENT) {
+                    this.props.history.push(`/events/${response.event.id}`);
                 }
-                else {
-                    this.props.history.push(`/events/${response.event.id}`)
-                };
-            })
+            });
     }
 
 
@@ -69,6 +80,7 @@ class EditEvent extends React.Component {
         return (
             <div className="form-container">
                 <form className="form-info-container" onSubmit={this.handleSubmit}>
+                    <FormErrors errors={this.props.errors} />
                     <div className='form-info'>
                         <div className='form-basic-info'>
                             <div className='form-info-input'>
@@ -82,42 +94,10 @@ class EditEvent extends React.Component {
                                 />
                             </div>
                         </div>
-                        <div className='form-location'>
-                            <div className='form-info-input'>
-                                <label className='form-label'>Event Location</label>
-                                <input
-                                    className='form-input-text'
-                                    type="text"
-                                    placeholder="Enter location"
-                                    onChange={this.update('location')}
-                                    value={this.state.location}
-                                />
-                            </div>
-                        </div>
-                        <div className='form-date'>
-                            <div className='form-info-input'>
-                                <label className='form-label'>Event Date</label>
-                                <input
-                                    className='form-input'
-                                    type="date"
-                                    placeholder="Enter date format MM-DD-YYYY"
-                                    onChange={this.update('event_start_date')}
-                                    value={this.state.event_start_date}
-                                />
-                            </div>
-                        </div>
-                        <div className='form-time'>
-                            <div className='form-info-input'>
-                                <label className='form-label'>Event Start Time</label>
-                                <input
-                                    className='form-input'
-                                    type="time"
-                                    placeholder="Enter Start time format HR:Mins AM/PM"
-                                    onChange={this.update('event_start_time')}
-                                    value={this.state.event_start_time}
-                                />
-                            </div>
-                        </div>
+                        <ScheduleVenueFields
+                            values={this.state}
+                            onChange={(name, value) => this.setState({ [name]: value })}
+                        />
                         <div>
                             <label className="form-label"> Select Category</label>
                             <br />

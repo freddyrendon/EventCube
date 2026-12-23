@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from 'react-router-dom';
 import Likes from '../likes/likes_container';
+import { formatEventDate, formatEventTime } from '../../util/event_time';
 
 function EventIndex(props) {
     const [currentPage, setCurrentPage] = useState(1);
@@ -10,9 +11,12 @@ function EventIndex(props) {
     const query = new URLSearchParams(location.search);
     const searchTerm = query.get('search');
 
-    const eventsToDisplay = searchTerm ?
-        props.events.filter(event => event.event_title.toLowerCase().includes(searchTerm.toLowerCase())) :
-        props.events;
+    const matchesSearch = (event) => {
+        const term = searchTerm.toLowerCase();
+        return [event.event_title, event.venue_name, event.city]
+            .some(text => (text || "").toLowerCase().includes(term));
+    };
+    const eventsToDisplay = searchTerm ? props.events.filter(matchesSearch) : props.events;
 
     const indexOfLastEvent = currentPage * eventsPerPage;
     const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
@@ -32,11 +36,11 @@ function EventIndex(props) {
                 <div className="event_title">
                     {event.event_title}
                 </div>
-                <div className="event_location">
-                    {event.location}
-                </div>
                 <div className="event_date">
-                    {event.event_start_date}
+                    {formatEventDate(event.starts_at, event.time_zone)} · {formatEventTime(event.starts_at, event.time_zone)}
+                </div>
+                <div className="event_location">
+                    {event.venue_name} · {event.city}
                 </div>
                 <Likes eventId={event.id} />
             </div>

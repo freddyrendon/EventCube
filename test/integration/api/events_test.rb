@@ -3,8 +3,9 @@ require "test_helper"
 class Api::EventsTest < ActionDispatch::IntegrationTest
   def event_params(overrides = {})
     {
-      event_title: "Photo Walk", event_body: "Bring a camera.", location: "Queens, NY",
-      category_id: categories(:music).id, event_start_date: "2027-02-10", event_start_time: "19:30"
+      event_title: "Photo Walk", event_body: "Bring a camera.", venue_name: "Flushing Meadows",
+      address: "Grand Central Pkwy", city: "Queens", time_zone: "America/New_York",
+      category_id: categories(:music).id, starts_at_local: "2027-02-10T19:30", ends_at_local: "2027-02-10T21:00"
     }.merge(overrides)
   end
 
@@ -107,5 +108,26 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
 
     delete api_event_path(events(:concert))
     assert_response :unauthorized
+  end
+
+  test "event JSON carries the schedule and venue" do
+    get api_event_path(events(:concert)), as: :json
+
+    body = response.parsed_body
+    assert_equal "2027-01-16T00:00:00Z", body["starts_at"]
+    assert_equal "2027-01-15T19:00", body["starts_at_local"]
+    assert_equal "2027-01-15T22:00", body["ends_at_local"]
+    assert_equal "America/New_York", body["time_zone"]
+    assert_equal [ "The Roof at Pier 5", "5 Pier Rd", "Brooklyn" ], body.values_at("venue_name", "address", "city")
+  end
+
+  test "create accepts local times and returns them unchanged" do
+    sign_in_as users(:demo)
+
+    post api_events_path, params: { event: event_params(time_zone: "America/Chicago") }
+
+    assert_response :success
+    assert_equal "2027-02-10T19:30", response.parsed_body["starts_at_local"]
+    assert_equal "2027-02-11T01:30:00Z", response.parsed_body["starts_at"]
   end
 end

@@ -1,40 +1,50 @@
-# == Schema Information
-#
-# Table name: events
-#
-#  id               :bigint           not null, primary key
-#  event_body       :text             not null
-#  event_start_date :string
-#  event_start_time :string
-#  event_title      :string           not null
-#  location         :string           not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  category_id      :integer          not null
-#  host_id          :integer
-#
-# Indexes
-#
-#  index_events_on_category_id  (category_id)
-#  index_events_on_event_title  (event_title)
-#  index_events_on_location     (location)
-#
 class Event < ApplicationRecord
-    validates :event_body, :event_title, :location, :category_id, :host_id, presence: true
+  TIME_ZONES = ActiveSupport::TimeZone::MAPPING.values.uniq.freeze
 
-    has_one_attached :photo
+  has_one_attached :photo
 
-    belongs_to :category
+  belongs_to :category
+  belongs_to :user, foreign_key: :host_id, inverse_of: :events
+  has_many :likes, dependent: :destroy
 
+  validates :event_title, :event_body, :venue_name, :city, :starts_at, :ends_at, presence: true
+  validates :time_zone, inclusion: { in: TIME_ZONES }
+  validate :ends_after_start
 
-    belongs_to :user,
-    primary_key: :id,
-    foreign_key: :host_id,
-    class_name: :User
+  # The API takes and returns wall-clock times ("2027-01-16T19:00") in the event's
+  # own time zone; starts_at/ends_at are stored in UTC.
+  attr_writer :starts_at_local, :ends_at_local
+  before_validation :apply_local_times
 
-    has_many :likes,
-    primary_key: :id,
-    foreign_key: :event_id,
-    class_name: :Like,
-    dependent: :destroy
+  def starts_at_local
+    local_string(starts_at)
+  end
+
+  def ends_at_local
+    local_string(ends_at)
+  end
+
+  private
+
+  def zone
+    ActiveSupport::TimeZone[time_zone] if TIME_ZONES.include?(time_zone)
+  end
+
+  def apply_local_times
+    return unless zone
+    self.starts_at = zone.parse(@starts_at_local) if @starts_at_local.present?
+    self.ends_at = zone.parse(@ends_at_local) if @ends_at_local.present?
+  rescue ArgumentError
+    errors.add(:base, "Start and end must be valid dates")
+  end
+
+  def local_string(time)
+    return nil unless time
+    time.in_time_zone(zone || "UTC").strftime("%Y-%m-%dT%H:%M")
+  end
+
+  def ends_after_start
+    return unless starts_at && ends_at
+    errors.add(:ends_at, "must be after the start") unless ends_at > starts_at
+  end
 end
