@@ -14,7 +14,7 @@ export default function NavBar() {
   const submitSearch = (e) => {
     e.preventDefault();
     const term = search.trim();
-    navigate(term ? `/events?search=${encodeURIComponent(term)}` : "/events");
+    navigate(term ? `/events?q=${encodeURIComponent(term)}` : "/events");
   };
 
   return (

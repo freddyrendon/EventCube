@@ -1,84 +1,87 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, useLocation } from 'react-router-dom';
-import SaveButton from '../likes/save_button';
-import { formatEventDate, formatEventTime } from '../../util/event_time';
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useSearchParams } from "react-router-dom";
+import { browseEvents } from "../../reducers/browse_slice";
+import EventCard from "./event_card";
+import FilterBar from "./filter_bar";
 
-function EventIndex(props) {
-    const [currentPage, setCurrentPage] = useState(1);
-    const [eventsPerPage] = useState(8);
+const FILTER_KEYS = ["q", "category", "city", "date"];
+const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    const location = useLocation();
-    const navigate = useNavigate();
-    const query = new URLSearchParams(location.search);
-    const searchTerm = query.get('search');
+// The public events list. Filters live in the URL (?category=music&date=weekend&page=2),
+// so a filtered view can be reloaded or shared. `embedded` shows just the first page (home).
+export default function BrowsePage({ embedded = false }) {
+  const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const browse = useSelector((state) => state.browse);
+  const eventsById = useSelector((state) => state.entities.events);
 
-    const matchesSearch = (event) => {
-        const term = searchTerm.toLowerCase();
-        return [event.event_title, event.venue_name, event.city]
-            .some(text => (text || "").toLowerCase().includes(term));
-    };
-    const eventsToDisplay = searchTerm ? props.events.filter(matchesSearch) : props.events;
+  const filters = {};
+  FILTER_KEYS.forEach((key) => { if (searchParams.get(key)) filters[key] = searchParams.get(key); });
+  if (!filters.q && searchParams.get("search")) filters.q = searchParams.get("search"); // pre-Phase 3 links
+  const page = embedded ? undefined : searchParams.get("page") || undefined;
+  const queryKey = embedded ? "" : searchParams.toString();
 
-    const indexOfLastEvent = currentPage * eventsPerPage;
-    const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
-    const currentEvents = eventsToDisplay.slice(indexOfFirstEvent, indexOfLastEvent);
+  useEffect(() => {
+    const request = { ...(embedded ? {} : filters), tz: browserZone() };
+    if (page) request.page = page;
+    dispatch(browseEvents(request));
+  }, [queryKey]);
 
-    useEffect(() => {
-        props.fetchEvents();
-    }, []);
+  const update = (changes) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("search");
+    next.delete("page"); // a new filter starts again at page 1
+    Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
+    setSearchParams(next);
+  };
+  const clear = () => setSearchParams(new URLSearchParams());
+  const goToPage = (n) => {
+    const next = new URLSearchParams(searchParams);
+    if (n > 1) next.set("page", n); else next.delete("page");
+    setSearchParams(next);
+    window.scrollTo(0, 0);
+  };
 
+  const events = browse.ids.map((id) => eventsById[id]).filter(Boolean);
+  const filtered = Object.keys(filters).length > 0;
 
-    const currentEventsComponent = currentEvents.map(event => (
-        <div className="events-loco" key={event.id}
-            onClick={() => navigate(`/events/${event.id}`)}>
-            <img className="momo-pic" src={event.photoUrl} alt="" />
-            <div className="momo">
-                <div className="event_title">
-                    {event.event_title}
-                </div>
-                <div className="event_date">
-                    {formatEventDate(event.starts_at, event.time_zone)} · {formatEventTime(event.starts_at, event.time_zone)}
-                </div>
-                <div className="event_location">
-                    {event.venue_name} · {event.city}
-                </div>
-                <SaveButton eventId={event.id} onLoginRequired={() => navigate('/login', { state: { from: location.pathname + location.search } })} />
-            </div>
+  return (
+    <div className="browse-page">
+      {!embedded && (
+        <FilterBar filters={filters} cities={browse.cities} onChange={(key, value) => update({ [key]: value })} onClear={clear} />
+      )}
+
+      {!embedded && browse.status === "loaded" && (
+        <p className="browse-count">{browse.totalCount} {browse.totalCount === 1 ? "event" : "events"}</p>
+      )}
+
+      {browse.status === "failed" && <p className="browse-message">Events couldn't be loaded. Please try again.</p>}
+
+      {browse.status === "loaded" && events.length === 0 && (
+        <div className="browse-message">
+          {filtered ? (
+            <>
+              <p>No events match these filters.</p>
+              <button type="button" className="filter-clear" onClick={clear}>Clear filters</button>
+            </>
+          ) : <p>No upcoming events yet.</p>}
         </div>
-    ));
+      )}
 
-    function goToNextPage() {
-        setCurrentPage(prevPage => prevPage + 1);
-    }
+      <div className="event-grid">
+        {events.map((event) => <EventCard key={event.id} event={event} />)}
+      </div>
 
-    function goToPreviousPage() {
-        setCurrentPage(prevPage => prevPage > 1 ? prevPage - 1 : prevPage);
-    }
-
-
-    const renderPaginationControls = (
-        <div className="pagination-controls">
-            <button onClick={goToPreviousPage} disabled={currentPage === 1}>Previous</button>
-            <span>Page {currentPage}</span>
-            <button onClick={goToNextPage} disabled={currentPage === Math.ceil(eventsToDisplay.length / eventsPerPage)}>Next</button>
-        </div>
-    );
-
-
-    return (
-        <div className="events-index-container">
-            <div className="index-header"></div>
-            <div className="index-panels-container">
-                <div className="index-panels-wrapper">
-                    <div className="default-wrappa">
-                        {currentEventsComponent}
-                    </div>
-                    {renderPaginationControls}
-                </div>
-            </div>
-        </div>
-    );
-
+      {embedded ? (
+        <p className="browse-more"><Link to="/events">See all events</Link></p>
+      ) : browse.totalPages > 1 && (
+        <nav className="pagination-controls" aria-label="Pages">
+          <button type="button" onClick={() => goToPage(browse.page - 1)} disabled={browse.page <= 1}>Previous</button>
+          <span>Page {browse.page} of {browse.totalPages}</span>
+          <button type="button" onClick={() => goToPage(browse.page + 1)} disabled={browse.page >= browse.totalPages}>Next</button>
+        </nav>
+      )}
+    </div>
+  );
 }
-
-export default EventIndex;

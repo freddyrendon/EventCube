@@ -4,7 +4,7 @@ import SignupFormContainer from "./session_form/signup_contain";
 import LoginFormContainer from "./session_form/login_form_container";
 import { RequireAuth, GuestOnly } from "../util/route_util";
 import NavBar from "./nav_bar/nav_bar";
-import EventIndexContainer from "./events/event_index_container";
+import BrowsePage from "./events/event_index";
 import EventShow from "./events/events_show_container";
 import CreateEventFormContainer from "./events/create_form_event_container";
 import EditEventFormContainer from "./events/edit_form_event_container";
@@ -17,7 +17,7 @@ const App = () => (
     <NavBar />
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/events" element={<EventIndexContainer />} />
+      <Route path="/events" element={<BrowsePage />} />
       <Route path="/events/new" element={<RequireAuth><CreateEventFormContainer /></RequireAuth>} />
       <Route path="/events/:eventId" element={<EventShow />} />
       <Route path="/events/:eventId/edit" element={<RequireAuth><EditEventFormContainer /></RequireAuth>} />
