@@ -1,0 +1,111 @@
+# Demo events, all fictional. `day` = days from today; times are local to the city.
+# Images: Lorem Picsum (Unsplash license), keyed by `image`.
+hosts:
+  demo: { first_name: Demo, last_name: User, email: demo@user.com }
+  maya: { first_name: Maya, last_name: Chen, email: maya.chen@example.com }
+  jordan: { first_name: Jordan, last_name: Ellis, email: jordan.ellis@example.com }
+  priya: { first_name: Priya, last_name: Raman, email: priya.raman@example.com }
+
+cities:
+  New York: America/New_York
+  Brooklyn: America/New_York
+  Chicago: America/Chicago
+  Austin: America/Chicago
+  Los Angeles: America/Los_Angeles
+  Seattle: America/Los_Angeles
+  Miami: America/New_York
+
+events:
+  - { title: Rooftop Jazz at Sunset, category: Music, city: Brooklyn, venue: Kent Avenue Rooftop, address: 90 Kent Ave, day: 2, start: "18:30", hours: 3, host: demo, image: rooftop-jazz,
+      body: "A trio plays standards while the sun drops behind the skyline. Bring a jacket; the roof gets breezy after dark." }
+  - { title: Vinyl Swap & Listening Party, category: Music, city: Chicago, venue: The Needle Room, address: 1520 N Milwaukee Ave, day: 5, start: "14:00", hours: 4, host: jordan, image: vinyl-swap,
+      body: "Bring a crate, leave with a new one. DJs spin whatever gets traded, and the listening corner has good headphones." }
+  - { title: Indie Showcase — Four Bands, One Night, category: Music, city: Austin, venue: Eastside Warehouse, address: 2100 E 6th St, day: 9, start: "20:00", hours: 4, host: maya, image: indie-showcase,
+      body: "Four local bands, fifteen-minute changeovers, no headliner. Doors at 7:30." }
+  - { title: Classical Brunch Quartet, category: Music, city: Seattle, venue: Harbor Hall, address: 300 Alaskan Way, day: 16, start: "11:00", hours: 2, host: priya, image: string-quartet,
+      body: "Haydn and Dvořák with coffee and pastries. Kids under 12 welcome and encouraged to sit up front." }
+  - { title: Latin Night on the Water, category: Music, city: Miami, venue: Bayside Pier Stage, address: 401 Biscayne Blvd, day: 23, start: "21:00", hours: 4, host: demo, image: latin-night,
+      body: "Live salsa and cumbia band with a short beginner lesson at the start. No partner needed." }
+
+  - { title: Midnight Disco Revival, category: Nightlife, city: New York, venue: Canal Street Loft, address: 214 Canal St, day: 3, start: "22:00", hours: 5, host: jordan, image: disco-night,
+      body: "Seventies and eighties disco on a proper sound system. Glitter strongly suggested." }
+  - { title: Silent Disco in the Park, category: Nightlife, city: Los Angeles, venue: Echo Lawn, address: 751 Echo Park Ave, day: 12, start: "20:00", hours: 3, host: maya, image: silent-disco,
+      body: "Three channels, three DJs, one pair of headphones. Switch whenever you like." }
+  - { title: Speakeasy Cocktail Crawl, category: Nightlife, city: Chicago, venue: Meet at Wicker Fountain, address: 1425 N Damen Ave, day: 19, start: "19:00", hours: 4, host: priya, image: cocktail-crawl,
+      body: "Four hidden bars, one welcome drink at each. Walking route is about a mile in total." }
+  - { title: Late-Night Comedy & Karaoke, category: Nightlife, city: Austin, venue: The Lantern, address: 801 Red River St, day: 30, start: "21:30", hours: 3, host: demo, image: karaoke-night,
+      body: "Short stand-up set, then the mic is yours. Song list has over 10,000 tracks." }
+
+  - { title: Gallery Walk — New Painters, category: Performing & Visual Arts, city: New York, venue: West 24th Galleries, address: 530 W 24th St, day: 4, start: "17:00", hours: 3, host: maya, image: gallery-walk,
+      body: "A guided walk through five small galleries showing first solo exhibitions. Artists join for the last stop." }
+  - { title: Improv Night — You Pick the Scenes, category: Performing & Visual Arts, city: Chicago, venue: Wells Street Theater, address: 1608 N Wells St, day: 8, start: "19:30", hours: 2, host: jordan, image: improv-night,
+      body: "The audience writes every prompt. Two-drink minimum, zero rehearsals." }
+  - { title: Open-Air Shakespeare, category: Performing & Visual Arts, city: Seattle, venue: Volunteer Park Lawn, address: 1247 15th Ave E, day: 21, start: "18:00", hours: 3, host: priya, image: shakespeare-park,
+      body: "A Midsummer Night's Dream on the grass. Bring a blanket and a picnic." }
+  - { title: Mural Painting Workshop, category: Performing & Visual Arts, city: Miami, venue: Wynwood Wall Studio, address: 2520 NW 2nd Ave, day: 34, start: "10:00", hours: 4, host: demo, image: mural-workshop,
+      body: "Learn layout, grids and spray technique from working muralists, then help paint a community wall." }
+
+  - { title: Street Taco Tasting Tour, category: Food & Drink, city: Los Angeles, venue: Meet at Boyle Plaza, address: 1835 E 1st St, day: 2, start: "12:00", hours: 3, host: maya, image: taco-tour,
+      body: "Six stops, six styles of taco, and a guide who grew up on these blocks. Vegetarian options at every stop." }
+  - { title: Brooklyn Bites Food Walk, category: Food & Drink, city: Brooklyn, venue: Meet at Bedford Ave, address: 120 Bedford Ave, day: 6, start: "11:30", hours: 3, host: demo, image: food-walk,
+      body: "Bagels, pierogi, pizza and a cannoli to finish. Wear comfortable shoes and come hungry." }
+  - { title: Natural Wine 101, category: Food & Drink, city: Seattle, venue: Pike Cellar, address: 1501 Pike Pl, day: 14, start: "18:00", hours: 2, host: priya, image: wine-tasting,
+      body: "Six pours with a winemaker explaining what 'natural' does and doesn't mean. Cheese plate included." }
+  - { title: Dumpling Making Class, category: Food & Drink, city: Chicago, venue: Argyle Kitchen Studio, address: 1100 W Argyle St, day: 25, start: "13:00", hours: 2, host: jordan, image: dumpling-class,
+      body: "Fold three kinds of dumplings and eat everything you make. All ingredients provided." }
+  - { title: Backyard BBQ Cook-Off, category: Food & Drink, city: Austin, venue: Riverside Yard, address: 1600 Riverside Dr, day: 41, start: "11:00", hours: 6, host: maya, image: bbq-cookoff,
+      body: "Twelve amateur pitmasters, one trophy. Tasting tickets get you a plate from every team." }
+
+  - { title: Sunrise 5K Fun Run, category: Sports & Fitness, city: Miami, venue: South Pointe Park, address: 1 Washington Ave, day: 7, start: "06:30", hours: 2, host: jordan, image: sunrise-run,
+      body: "Flat beachfront course, all paces welcome. Smoothies at the finish line." }
+  - { title: Pickup Volleyball League Night, category: Sports & Fitness, city: Los Angeles, venue: Venice Sand Courts, address: 1800 Ocean Front Walk, day: 10, start: "17:30", hours: 3, host: demo, image: beach-volleyball,
+      body: "We sort you into teams of four by skill level. Just show up with water and sunscreen." }
+  - { title: Rock Climbing Intro Session, category: Sports & Fitness, city: Seattle, venue: Fremont Bouldering Gym, address: 3600 Stone Way N, day: 18, start: "18:00", hours: 2, host: maya, image: climbing-intro,
+      body: "Shoes, chalk and a coach included. No experience needed, just closed-toe curiosity." }
+  - { title: Lakefront Bike Ride, category: Sports & Fitness, city: Chicago, venue: Meet at North Ave Beach, address: 1600 N Lake Shore Dr, day: 28, start: "09:00", hours: 3, host: priya, image: lakefront-bike,
+      body: "A no-drop 20-mile ride along the lake at a social pace, with a coffee stop halfway." }
+
+  - { title: Startup Pitch Night, category: Business, city: Austin, venue: Congress Hub, address: 600 Congress Ave, day: 5, start: "18:00", hours: 3, host: priya, image: pitch-night,
+      body: "Eight founders, five minutes each, live feedback from three investors. Networking after." }
+  - { title: Freelancer Tax Q&A, category: Business, city: New York, venue: Union Square Co-work, address: 33 Union Sq W, day: 13, start: "12:30", hours: 1, host: jordan, image: tax-qa,
+      body: "A lunchtime session with two accountants answering questions about estimated taxes and deductions." }
+  - { title: Women in Product Meetup, category: Business, city: Seattle, venue: South Lake Commons, address: 400 Fairview Ave N, day: 26, start: "17:30", hours: 2, host: maya, image: product-meetup,
+      body: "Lightning talks on roadmaps, research and career paths, followed by small-group conversations." }
+  - { title: Small Business Marketing Workshop, category: Business, city: Miami, venue: Brickell Learning Center, address: 1001 Brickell Bay Dr, day: 39, start: "10:00", hours: 3, host: demo, image: marketing-workshop,
+      body: "Practical sessions on email, local search and social posts for shops with tiny budgets." }
+
+  - { title: Sunrise Yoga on the Pier, category: Health, city: Los Angeles, venue: Santa Monica Pier Deck, address: 200 Santa Monica Pier, day: 3, start: "07:00", hours: 1, host: priya, image: pier-yoga,
+      body: "All-levels flow with the ocean as background music. Mats available to borrow." }
+  - { title: Breathwork & Sound Bath, category: Health, city: Brooklyn, venue: Greenpoint Studio, address: 77 Franklin St, day: 11, start: "19:00", hours: 1, host: maya, image: sound-bath,
+      body: "Forty minutes of guided breathing followed by gongs and singing bowls. Bring a blanket." }
+  - { title: Healthy Meal Prep Basics, category: Health, city: Chicago, venue: West Loop Kitchen, address: 900 W Randolph St, day: 22, start: "11:00", hours: 2, host: demo, image: meal-prep,
+      body: "Plan and cook five lunches in two hours, and take them home in containers we provide." }
+  - { title: Mindful Trail Walk, category: Health, city: Seattle, venue: Discovery Park Visitor Center, address: 3801 Discovery Park Blvd, day: 36, start: "09:30", hours: 2, host: jordan, image: trail-walk,
+      body: "A slow, quiet walk with short reflection stops. Phones stay in pockets." }
+
+  - { title: Board Game Café Night, category: Hobbies, city: Chicago, venue: Dice & Dough, address: 2200 W North Ave, day: 1, start: "18:00", hours: 4, host: demo, image: board-games,
+      body: "Over 400 games and teachers who'll explain the rules so you don't have to read them." }
+  - { title: Film Photography Walk, category: Hobbies, city: New York, venue: Meet at Washington Square Arch, address: Washington Square N, day: 15, start: "15:00", hours: 3, host: priya, image: film-photo,
+      body: "Shoot a roll around the Village with tips on light and composition. Loaner cameras available." }
+  - { title: Beginner Pottery Wheel, category: Hobbies, city: Austin, venue: Clay Corner Studio, address: 1904 Guadalupe St, day: 24, start: "14:00", hours: 2, host: jordan, image: pottery-wheel,
+      body: "Throw your first bowl. We glaze and fire it, and you pick it up two weeks later." }
+  - { title: Knitting Circle & Cider, category: Hobbies, city: Brooklyn, venue: Park Slope Library Room, address: 431 6th Ave, day: 44, start: "18:30", hours: 2, host: maya, image: knitting-circle,
+      body: "Bring a project or learn a basic scarf stitch. Warm cider provided." }
+
+  - { title: Sunset Kayak Paddle, category: Travel & Outdoor, city: Miami, venue: Oleta River Launch, address: 3400 NE 163rd St, day: 6, start: "17:00", hours: 2, host: maya, image: sunset-kayak,
+      body: "Guided paddle through calm mangrove channels. Kayaks, paddles and life vests included." }
+  - { title: Day Hike — Waterfalls Loop, category: Travel & Outdoor, city: Seattle, venue: Meet at Capitol Hill Station, address: 140 Broadway E, day: 20, start: "08:00", hours: 8, host: jordan, image: waterfall-hike,
+      body: "Carpool to a moderate 7-mile loop with three waterfalls. Pack lunch and layers." }
+  - { title: Stargazing in the Hills, category: Travel & Outdoor, city: Los Angeles, venue: Griffith Observatory Lawn, address: 2800 E Observatory Rd, day: 31, start: "20:00", hours: 2, host: priya, image: stargazing,
+      body: "Telescopes pointed at Saturn and the Moon, with an astronomer explaining what you're seeing." }
+  - { title: Urban Sketching River Walk, category: Travel & Outdoor, city: Chicago, venue: Meet at Riverwalk Steps, address: 401 E Wacker Dr, day: 48, start: "10:00", hours: 3, host: demo, image: river-sketch,
+      body: "Draw bridges and towers from the river's edge. Sketchbooks provided; any skill level." }
+
+  - { title: Neighborhood Park Cleanup, category: Community, city: Brooklyn, venue: Prospect Park Entrance, address: Grand Army Plaza, day: 4, start: "09:00", hours: 3, host: jordan, image: park-cleanup,
+      body: "Gloves, grabbers and bags provided. Coffee and bagels for volunteers afterwards." }
+  - { title: Community Garden Open Day, category: Community, city: Austin, venue: Holly Street Garden, address: 2100 Holly St, day: 17, start: "10:00", hours: 4, host: maya, image: garden-open-day,
+      body: "Tour the plots, take home seedlings and learn about joining for next season." }
+  - { title: Free Bike Repair Clinic, category: Community, city: Los Angeles, venue: Highland Park Library Lot, address: 5815 N Figueroa St, day: 29, start: "11:00", hours: 3, host: priya, image: bike-repair,
+      body: "Volunteer mechanics fix flats, brakes and gears for free and show you how to do it next time." }
+  - { title: Language Exchange Mixer, category: Community, city: New York, venue: Astor Place Commons, address: 51 Astor Pl, day: 52, start: "18:30", hours: 2, host: demo, image: language-exchange,
+      body: "Rotate tables every fifteen minutes to practice Spanish, French, Mandarin and more with native speakers." }

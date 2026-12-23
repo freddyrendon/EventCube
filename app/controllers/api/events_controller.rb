@@ -1,6 +1,7 @@
 class Api::EventsController < ApplicationController
   before_action :require_logged_in, except: [ :index, :show ]
   before_action :find_own_event, only: [ :update, :destroy ]
+  before_action :protect_demo_event, only: [ :update, :destroy ]
 
   def index
     @events = Event.includes(:user, :category).with_attached_photo.order(:starts_at)
@@ -45,6 +46,10 @@ class Api::EventsController < ApplicationController
   def find_own_event
     @event = current_user.events.find_by(id: params[:id])
     render json: [ "Event does not exist" ], status: :not_found unless @event
+  end
+
+  def protect_demo_event
+    render json: [ "This is a demo event and can't be changed." ], status: :forbidden if @event.seeded?
   end
 
   def event_params
