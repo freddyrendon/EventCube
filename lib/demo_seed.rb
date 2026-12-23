@@ -87,6 +87,18 @@ module DemoSeed
     DEMO_ORDERS.each do |title, quantity|
       give_tickets(hosts.fetch("demo"), Event.find_by!(seeded: true, event_title: title), quantity)
     end
+    seed_host_sales(hosts)
+  end
+
+  # The other demo people buy a few tickets to the demo account's events, so its
+  # organizer dashboard has numbers and attendees from the first visit.
+  def seed_host_sales(hosts)
+    buyers = hosts.except("demo").values.sort_by(&:id)
+    Event.where(seeded: true, host_id: hosts.fetch("demo").id).order(:starts_at).each_with_index do |event, i|
+      buyers.first(1 + (i % buyers.size)).each_with_index do |buyer, j|
+        give_tickets(buyer, event, 1 + ((i + j) % 4))
+      end
+    end
   end
 
   # Skipped when the user already has an active order for the event.

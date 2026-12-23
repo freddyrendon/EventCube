@@ -52,3 +52,8 @@
 .sold-bar { height: 6px; margin: 6px 0; border-radius: 3px; background: #eeedf2; overflow: hidden; }
 .sold-bar-fill { height: 100%; background: #d1410c; }
 @media (max-width: 640px) { .organizer-row { flex-direction: column; } .organizer-row-stats { text-align: left; } .organizer-totals { grid-template-columns: 1fr; } }
+.organizer-actions { display: flex; gap: 16px; align-items: center; }
+.organizer-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.organizer-table th { text-align: left; color: #6f7287; font-weight: 600; padding: 8px; border-bottom: 1px solid #dbdae3; }
+.organizer-table td { padding: 10px 8px; border-bottom: 1px solid #eeedf2; }
+.manage-link { color: #d1410c; font-weight: 600; }

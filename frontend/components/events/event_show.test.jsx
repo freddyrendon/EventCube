@@ -142,4 +142,19 @@ describe("EventShow", () => {
 
     expect(screen.getByText("panel for 8")).toBeTruthy();
   });
+
+  it("links the host to the event's dashboard", () => {
+    renderShow({ id: 1 });
+
+    expect(screen.getByRole("link", { name: "Manage event" }).getAttribute("href")).toBe("/organizer/events/7");
+  });
+
+  it("returns to the organizer dashboard after deleting", async () => {
+    const push = vi.fn();
+    renderShow({ id: 1 }, { history: { push } });
+
+    fireEvent.click(screen.getByText(/Delete Event/));
+
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/organizer"));
+  });
 });
