@@ -45,4 +45,18 @@ class DemoSeedTest < ActiveSupport::TestCase
     assert Event.exists?(fresh.id)
     assert_operator Event.where(seeded: true).count, :>=, 40
   end
+
+  test "re-running keeps demo event ids and visitors' likes, and moves dates forward" do
+    DemoSeed.run!
+    event = Event.where(seeded: true).order(:id).first
+    like = Like.create!(user: users(:other), event: event)
+
+    travel_to 10.days.from_now do
+      DemoSeed.run!
+
+      assert Event.exists?(event.id), "same id after the rerun"
+      assert Like.exists?(like.id), "likes survive the rerun"
+      assert_operator event.reload.starts_at, :>, Time.current
+    end
+  end
 end
