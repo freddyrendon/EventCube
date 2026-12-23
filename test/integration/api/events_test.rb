@@ -263,6 +263,20 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Early Bird has orders and can't be removed" ], response.parsed_body
   end
 
+  test "changing or clearing only a ticket's sales end is saved" do
+    event = events(:concert)
+    type = event.ticket_types.create!(name: "GA", price_cents: 0, quantity: 5)
+    sign_in_as users(:demo)
+
+    patch api_event_path(event), params: { event: { ticket_types_attributes: { "0" => { id: type.id, sales_end_at_local: "2027-01-15T18:00" } } } }
+    assert_response :success
+    assert_equal "2027-01-15T18:00", type.reload.sales_end_at_local
+
+    patch api_event_path(event), params: { event: { ticket_types_attributes: { "0" => { id: type.id, sales_end_at_local: "" } } } }
+    assert_response :success
+    assert_nil type.reload.sales_end_at
+  end
+
   test "a host can delete an event that has orders" do
     type = events(:concert).ticket_types.create!(name: "GA", price_cents: 0, quantity: 5)
     Order.create!(user: users(:other), event: events(:concert)).order_items.create!(ticket_type: type, quantity: 1, unit_price_cents: 0)
