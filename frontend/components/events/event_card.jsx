@@ -1,4 +1,5 @@
 import React from "react";
+import EventCover from "./event_cover";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import SaveButton from "../likes/save_button";
 import { formatEventDate, formatEventTime } from "../../util/event_time";
@@ -10,7 +11,7 @@ export default function EventCard({ event }) {
   return (
     <article className="event-card">
       <Link to={`/events/${event.id}`} className="event-card-link">
-        <img className="event-card-image" src={event.photoUrl || undefined} alt="" loading="lazy" />
+        <EventCover event={event} className="event-card-image" loading="lazy" />
         <div className="event-card-body">
           {event.category && <p className="event-card-category">{event.category.title}</p>}
           <h3 className="event-card-title">{event.event_title}</h3>

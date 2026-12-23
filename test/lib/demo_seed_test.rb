@@ -19,7 +19,7 @@ class DemoSeedTest < ActiveSupport::TestCase
     assert_equal Category.count, seeded.distinct.count(:category_id)
     assert_operator seeded.distinct.count(:city), :>=, 5
     assert_operator seeded.where(host_id: User.find_by!(email: "demo@user.com").id).count, :>=, 4
-    assert seeded.all? { |event| event.image_url.start_with?("https://picsum.photos/seed/") }
+    assert seeded.all? { |event| event.image_url.nil? }, "demo events use category covers, not random stock photos"
   end
 
   test "the demo host's events already have sales and attendees, without duplicates on reseed" do

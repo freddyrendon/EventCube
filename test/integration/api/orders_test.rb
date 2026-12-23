@@ -75,6 +75,15 @@ class Api::OrdersTest < ActionDispatch::IntegrationTest
     assert_equal [ past_event.id ], response.parsed_body["past"].map { |o| o["event"]["id"] }
   end
 
+  test "each order's event carries its category, for the cover image" do
+    sign_in_as users(:demo)
+    PlaceOrder.new(user: users(:demo), event: @event, items: [ { ticket_type_id: @event.ticket_types.first.id, quantity: 1 } ]).call
+
+    get api_orders_path, as: :json
+
+    assert_equal @event.category.slug, response.parsed_body["upcoming"].first["event"]["category"]["slug"]
+  end
+
   test "cancelling an upcoming order returns its tickets" do
     sign_in_as users(:other)
     post api_orders_path, params: order_params, as: :json

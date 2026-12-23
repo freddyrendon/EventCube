@@ -1,21 +1,10 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiMusic, FiHeart, FiBriefcase, FiUsers } from "react-icons/fi";
-import { FaTheaterMasks } from "react-icons/fa";
-import { MdTravelExplore } from "react-icons/md";
-import { GiRetroController, GiMartini, GiRunningShoe, GiMoon } from "react-icons/gi";
 import BrowsePage from "../events/event_index";
+import { CATEGORIES } from "../../util/categories";
 
 const CITIES = ["New York", "Brooklyn", "Chicago", "Austin", "Los Angeles", "Seattle", "Miami"];
 const DATES = [["Today", "today"], ["This weekend", "weekend"], ["Next 7 days", "week"], ["This month", "month"]];
-// Matches the seeded categories (db/seeds/demo_events.yml).
-const CATEGORIES = [
-  ["Music", "music", FiMusic], ["Nightlife", "nightlife", GiMoon],
-  ["Performing & Visual Arts", "performing-visual-arts", FaTheaterMasks], ["Food & Drink", "food-drink", GiMartini],
-  ["Sports & Fitness", "sports-fitness", GiRunningShoe], ["Travel & Outdoor", "travel-outdoor", MdTravelExplore],
-  ["Health", "health", FiHeart], ["Hobbies", "hobbies", GiRetroController],
-  ["Business", "business", FiBriefcase], ["Community", "community", FiUsers],
-];
 
 export default function Home() {
   const navigate = useNavigate();
