@@ -4,10 +4,17 @@ EventCube is an event discovery and ticketing app inspired by Eventbrite. Browse
 
 > **Revamp in progress.** The app is being rebuilt in phases: modern stack, public browsing, ticketing, an organizer dashboard, a redesign and a live deploy. Follow along in the [milestones](https://github.com/freddyrendon/EventCube/milestones) and [pull requests](https://github.com/freddyrendon/EventCube/pulls?q=is%3Apr).
 
+## What works today
+
+- **Browse without an account:** search, and filter by category, date (today, tomorrow, this weekend, next 7 days, this month, in your time zone) and city. Filters live in the URL, so `/events?category=music&date=weekend` can be shared.
+- **Event pages** with the time in the event's own time zone, venue and map link, host and category.
+- **Save events** (the heart) and see them on **Saved**; creating and editing your own events. These ask you to log in and bring you back afterwards.
+- **Demo content:** about 40 upcoming events across 10 categories and 7 cities, which visitors can't edit or delete.
+
 ## Stack
 
 - **Backend:** Ruby 3.4, Rails 8.1 (JSON API under `/api`), PostgreSQL, Active Storage
-- **Frontend:** React 18, Redux, React Router, bundled with esbuild; styles in Sass
+- **Frontend:** React 18, Redux Toolkit, React Router 7 (clean URLs), bundled with esbuild; styles in Sass
 - **Tests:** Minitest (models and API), Vitest + Testing Library (frontend)
 - **CI:** GitHub Actions: RuboCop, Brakeman, bundler-audit, Rails tests, Vitest, production build
 
@@ -25,7 +32,7 @@ To start over with fresh sample data (this deletes everything you created): `bin
 
 Port 3000 taken? Run `EVENTCUBE_PORT=3001 docker compose up`.
 
-Demo account: **demo@user.com** / **demouser** (or click **Demo User** on the login page).
+Demo account: **demo@user.com** / **demouser**, or click **Try the demo** in the header.
 
 ## Tests
 
