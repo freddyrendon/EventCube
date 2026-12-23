@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { login, logout } from "../../actions/session";
@@ -14,14 +14,37 @@ export default function NavBar() {
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const menuButton = useRef(null);
+  const accountButton = useRef(null);
+  const account = useRef(null);
+  const closeMenus = () => { setMenuOpen(false); setAccountOpen(false); };
 
-  // Close menus on navigation and on Escape.
-  useEffect(() => { setMenuOpen(false); setAccountOpen(false); }, [location.pathname, location.search]);
+  // Close menus on navigation and when someone logs in or out.
+  useEffect(closeMenus, [location.pathname, location.search, currentUser?.id]);
+
+  // Escape closes the open menu and puts focus back on the button that opened it.
   useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") { setMenuOpen(false); setAccountOpen(false); } };
+    if (!menuOpen && !accountOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      const opener = accountOpen ? accountButton.current : menuButton.current;
+      closeMenus();
+      opener?.focus();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [menuOpen, accountOpen]);
+
+  // A click anywhere outside the account menu closes it.
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const onDown = (e) => { if (!account.current?.contains(e.target)) setAccountOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [accountOpen]);
+
+  // Any link or button in the phone menu closes it, even one that doesn't change the page.
+  const closeOnUse = (e) => { if (e.target.closest("a") || (e.target.closest("button") && !e.target.closest(".account-button"))) setMenuOpen(false); };
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -41,12 +64,12 @@ export default function NavBar() {
           <button type="submit" className="visually-hidden">Search</button>
         </form>
 
-        <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="site-menu"
+        <button type="button" ref={menuButton} className="menu-toggle" aria-expanded={menuOpen} aria-controls="site-menu"
           onClick={() => setMenuOpen(!menuOpen)}>
           Menu
         </button>
 
-        <nav id="site-menu" className={`site-menu${menuOpen ? " open" : ""}`} aria-label="Main">
+        <nav id="site-menu" className={`site-menu${menuOpen ? " open" : ""}`} aria-label="Main" onClick={closeOnUse}>
           <NavLink to="/events" end className="nav-link">Browse</NavLink>
           {currentUser ? (
             <>
@@ -54,8 +77,8 @@ export default function NavBar() {
               <NavLink to="/tickets" className="nav-link">Tickets</NavLink>
               <NavLink to="/saved" className="nav-link">Saved</NavLink>
               <Link to="/events/new" className="button button-primary">Create event</Link>
-              <div className="account">
-                <button type="button" className="account-button" aria-expanded={accountOpen}
+              <div className="account" ref={account}>
+                <button type="button" ref={accountButton} className="account-button" aria-expanded={accountOpen}
                   onClick={() => setAccountOpen(!accountOpen)}>
                   {currentUser.email}
                 </button>
