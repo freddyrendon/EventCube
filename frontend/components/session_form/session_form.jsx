@@ -1,155 +1,61 @@
-import React from 'react'
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { CubeMark } from "../brand/logo";
+import { DEMO_USER } from "../nav_bar/nav_bar";
 
+// Log in and sign up share this form; containers pass formType, errors and processForm.
+export default function SessionForm({ formType, information, errors = [], processForm, removeErrors, navLink, sessionExpired }) {
+  const [values, setValues] = useState(information);
+  const signingUp = formType === "Sign up";
 
-class SessionForm extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = this.props.information
-        this.handleSubmit = this.handleSubmit.bind(this);
-    }
+  useEffect(() => () => removeErrors && removeErrors(), []);
 
-    update(field) {
-        return e => this.setState({
-            [field]: e.currentTarget.value
-        });
-    }
+  const field = (name, label, type = "text", autoComplete) => (
+    <div className="auth-field">
+      <label htmlFor={`auth-${name}`}>{label}</label>
+      <input id={`auth-${name}`} type={type} autoComplete={autoComplete} value={values[name]}
+        onChange={(e) => setValues({ ...values, [name]: e.target.value })} />
+    </div>
+  );
 
-    demoUserSignin(demoUser) {
-        return e => {
-            e.preventDefault();
-            this.props.processForm(demoUser)
-        }
-    }
+  const submit = (e) => {
+    e.preventDefault();
+    const { email, password, first_name, last_name } = values;
+    processForm(signingUp ? { first_name, last_name, email, password } : { email, password });
+  };
 
-    handleSubmit(e) {
-        e.preventDefault();
-        this.props.processForm(this.state)
-        this.setState(this.newState)
-    }
+  return (
+    <div className="auth-page">
+      <aside className="auth-panel" aria-hidden="true">
+        <CubeMark size={56} />
+        <p className="auth-panel-title">Your next night out is in here somewhere.</p>
+        <p>Browse events, save favorites, get tickets, and see how your own events are selling.</p>
+      </aside>
 
-    renderErrors() {
-        return (
-            <ul>
-                {this.props.errors.map((error, i) => (
-                    <li key={`error-${i}`}>
-                        {error}
-                    </li>
-                ))}
-            </ul>
-        );
-    }
+      <div className="auth-card">
+        <h1>{formType}</h1>
+        {sessionExpired && !signingUp && <p className="auth-notice" role="status">Your session ended. Please log in again.</p>}
+        {errors.length > 0 && (
+          <ul className="form-errors" role="alert">{errors.map((error) => <li key={error}>{error}</li>)}</ul>
+        )}
 
-    componentWillUnmount() {
-        this.props.removeErrors()
-    }
-
-    render() {
-        const { formType, navLink } = this.props
-
-        const demoUser = {
-            email: "demo@user.com",
-            password: "demouser"
-        }
-
-
-        const signupNames = () => {
-            return (
-                <>
-                    <div className={"inputGroup"}>
-                        <input
-                            type="text"
-                            placeholder="First name"
-                            value={this.state.first_name}
-                            onChange={this.update('first_name')}
-                            className={"formInput"}
-                        />
-                        <label className={"formInputLabel"}>First name:</label>
-                    </div>
-                    <br />
-
-                    <div className={"inputGroup"}>
-                        <input
-                            type="text"
-                            placeholder="Last name"
-                            value={this.state.last_name}
-                            onChange={this.update('last_name')}
-                            className={"formInput"}
-                        />
-                        <label className={"formInputLabel"}>Last name:</label>
-                    </div>
-                    <br />
-                </>
-            )
-        }
-
-        const splitRight = () => {
-            return (
-                <>
-                    <div className="split right">
-                        <p>
-                            
-                        </p>
-                    </div>
-                </>
-            )
-        }
-
-
-        return (
-            <div className={"split left container session-form"}>
-                <form onSubmit={this.handleSubmit} className={"centered"}>
-                    <h2>
-                        <Link to='/' className={"signin-logo"} >
-                            eventcube
-                        </Link>
-                    </h2>
-
-                    <h3 className="Log-in">
-                        {formType}
-                    </h3>
-                    <div className='errors'>
-                    {this.renderErrors()}
-                    </div>
-                    <div className={"inputGroup"}>
-                        <input
-                            type="text"
-                            placeholder="Email"
-                            value={this.state.email}
-                            onChange={this.update('email')}
-                            className={"formInput"}
-                            />
-                        <label className={"formInputLabel"}>Email:</label>
-                    </div>
-                    <br />
-
-                    <div className={"inputGroup"}>
-                        <input
-                            type="password"
-                            placeholder="Password"
-                            value={this.state.password}
-                            onChange={this.update('password')}
-                            className={"formInput"}
-                            />
-                        <label className="formInputLabel">Password:</label>
-                    </div>
-                    <br />
-                    {formType === 'Sign up' ? signupNames() : ''}
-                    <input className="formButton" type="submit" value={formType} />
-                    <br />
-                    {formType === 'Log in' ?
-                        <button
-                        onClick={this.demoUserSignin(demoUser)}
-                        className={"inputGroup formButton"}
-                        >Demo User</button> : ''
-                    }
-                            {navLink}
-
-                </form>
-                {splitRight()}
+        <form onSubmit={submit} noValidate>
+          {signingUp && (
+            <div className="auth-row">
+              {field("first_name", "First name", "text", "given-name")}
+              {field("last_name", "Last name", "text", "family-name")}
             </div>
-        )
-    }
-}
+          )}
+          {field("email", "Email", "email", "email")}
+          {field("password", "Password", "password", signingUp ? "new-password" : "current-password")}
+          <button type="submit" className="button button-primary auth-submit">{formType}</button>
+        </form>
 
-export default SessionForm
+        <div className="auth-divider"><span>or</span></div>
+        <button type="button" className="button button-secondary auth-submit" onClick={() => processForm(DEMO_USER)}>
+          Try the demo
+        </button>
+        <p className="auth-switch">{signingUp ? "Already have an account? " : "New to EventCube? "}{navLink}</p>
+      </div>
+    </div>
+  );
+}

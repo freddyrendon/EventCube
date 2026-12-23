@@ -8,6 +8,7 @@ import { fetchLikes, clearLikes } from './like_action';
 /// const 
 export const RECEIVE_CURRENT_USER = 'RECEIVE_CURRENT_USER';
 export const LOGOUT_CURRENT_USER = 'LOGOUT_CURRENT_USER'; 
+export const SESSION_EXPIRED = 'SESSION_EXPIRED';
 export const RECEIVE_SESSION_ERRORS = 'RECEIVE_SESSION_ERRORS';
 export const CLEAR_SESSION_ERRORS = 'CLEAR_SESSION_ERRORS';
 
@@ -53,14 +54,18 @@ export const login = user => dispatch => (
 
 // Forget the logged-in user in this browser (after logout, or when the server says the
 // session is gone, e.g. the shared demo account logged in somewhere else).
+// The login page then says why the visitor was logged out.
 export const expireSession = () => dispatch => {
     dispatch(clearLikes());
-    dispatch(logoutCurrentUser());
+    dispatch({ type: SESSION_EXPIRED });
 };
 
 // Logs out in the browser even if the server already ended the session.
 export const logout = () => dispatch => (
-    logOut().catch(() => {}).then(() => dispatch(expireSession()))
+    logOut().catch(() => {}).then(() => {
+        dispatch(clearLikes());
+        dispatch(logoutCurrentUser());
+    })
 );
 
 export const removeErrors = () => dispatch => (
