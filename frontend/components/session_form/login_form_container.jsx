@@ -1,10 +1,12 @@
 import { connect } from "react-redux";
 import { Link } from "react-router-dom";
 import SessionForm from "./session_form";
+import { withRouterProps } from "../../util/route_util";
 import { login, removeErrors } from "../../actions/session";
 import React from "react";
 
-const mSTP = ({ errors }) => ({
+// Switching between log in and sign up keeps where the visitor was headed (state.from).
+const mSTP = ({ errors }, ownProps) => ({
     information: {
         email: '',
         password: '',
@@ -13,7 +15,7 @@ const mSTP = ({ errors }) => ({
     },
     errors: errors.session,
     formType: 'Log in',
-    navLink: <Link to="/signup" className="signin-text">sign up</Link>,
+    navLink: <Link to="/signup" className="signin-text" state={ownProps.location?.state}>sign up</Link>,
 })
 
 const mDTP = dispatch => ({
@@ -21,4 +23,4 @@ const mDTP = dispatch => ({
     removeErrors: () => dispatch(removeErrors())
 })
 
-export default connect(mSTP, mDTP)(SessionForm)
+export default withRouterProps(connect(mSTP, mDTP)(SessionForm));

@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart as solidHeart } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularHeart } from "@fortawesome/free-regular-svg-icons";
 import { createLike, deleteLike } from "../../actions/like_action";
+import { expireSession } from "../../actions/session";
 
 // Heart toggle for one event. Likes are loaded once per visit (see eventcube.jsx and the
 // session actions), so this only reads the store.
@@ -23,7 +24,10 @@ export default function SaveButton({ eventId, onLoginRequired }) {
     const request = like ? dispatch(deleteLike(like.id)) : dispatch(createLike({ event_id: eventId }));
     request.catch((err) => {
       // An expired session means logging in again; other failures leave the heart unchanged.
-      if (err?.status === 401) onLoginRequired?.();
+      if (err?.status === 401) {
+        dispatch(expireSession());
+        onLoginRequired?.();
+      }
     });
   };
 

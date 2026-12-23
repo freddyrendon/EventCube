@@ -40,4 +40,15 @@ describe("session actions", () => {
     expect(store.getState().entities.likes).toEqual({});
     expect(store.getState().session.currentUser).toBeNull();
   });
+
+  it("still logs the browser out when the server says the session is already gone", async () => {
+    const SessionUtil = await import("../util/session");
+    SessionUtil.logOut.mockImplementationOnce(() => Promise.reject({ status: 404 }));
+    const store = configureStore({ session: { currentUser: { id: 1 } }, entities: { users: {}, events: {}, likes: { 4: { id: 4 } } } });
+
+    await store.dispatch(logout());
+
+    expect(store.getState().session.currentUser).toBeNull();
+    expect(store.getState().entities.likes).toEqual({});
+  });
 });
