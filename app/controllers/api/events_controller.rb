@@ -53,7 +53,7 @@ class Api::EventsController < ApplicationController
   end
 
   def event_params
-    params.require(:event).permit(
+    require_object(:event).permit(
       :event_title,
       :event_body,
       :category_id,

@@ -1,9 +1,7 @@
 class Api::SessionsController < ApplicationController
     def create
-      @user = User.find_by_credentials(
-        params[:user][:email],
-        params[:user][:password]
-      )
+      credentials = require_object(:user)
+      @user = User.find_by_credentials(credentials[:email], credentials[:password])
       if @user
         login(@user)
         render "api/users/show"

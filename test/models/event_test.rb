@@ -36,7 +36,7 @@ class EventTest < ActiveSupport::TestCase
     event = build_event(ends_at_local: "2027-01-16T18:00")
 
     assert_not event.valid?
-    assert_includes event.errors.full_messages, "Ends at must be after the start"
+    assert_includes event.errors.full_messages, "End time must be after the start"
   end
 
   test "unknown time zones are rejected" do
@@ -59,5 +59,17 @@ class EventTest < ActiveSupport::TestCase
 
     assert_not event.valid?
     assert_includes event.errors[:user], "must exist"
+  end
+
+  test "a start in the hour the clocks skip forward is an error, not silently moved an hour" do
+    event = build_event(starts_at_local: "2027-03-14T02:30", ends_at_local: "2027-03-14T05:00")
+    assert_not event.valid?
+    assert_includes event.errors.full_messages, "Start time falls in the hour the clocks skip forward; pick another time"
+  end
+
+  test "a start or end that isn't a date is an error" do
+    event = build_event(ends_at_local: "garbage")
+    assert_not event.valid?
+    assert_includes event.errors.full_messages, "End time must be a valid date and time"
   end
 end

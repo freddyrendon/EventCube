@@ -7,7 +7,7 @@ class Api::LikesController < ApplicationController
   end
 
   def create
-    @like = current_user.likes.new(event_id: params.require(:like)[:event_id])
+    @like = current_user.likes.new(event_id: require_object(:like)[:event_id])
     if @like.save
       render :show
     else

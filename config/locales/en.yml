@@ -31,7 +31,13 @@ en:
   hello: "Hello world"
   activerecord:
     attributes:
+      event:
+        starts_at: "Start time"
+        ends_at: "End time"
+      ticket_type:
+        sales_end_at: "Sales end"
       event/ticket_types:
         name: "Ticket name"
         price_cents: "Ticket price"
         quantity: "Ticket quantity"
+        sales_end_at: "Ticket sales end"
