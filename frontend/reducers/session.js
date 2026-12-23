@@ -2,7 +2,8 @@
 import {
     RECEIVE_CURRENT_USER,
     LOGOUT_CURRENT_USER,
-    SESSION_EXPIRED
+    SESSION_EXPIRED,
+    SESSION_EXPIRY_SEEN
 } from '../actions/session'
 
 const _nullSession = {
@@ -18,6 +19,8 @@ export default (state = _nullSession, action) => {
             return _nullSession;
         case SESSION_EXPIRED:
             return { currentUser: null, expired: true };
+        case SESSION_EXPIRY_SEEN:
+            return state.expired ? { currentUser: state.currentUser } : state;
         default:
         return state
     }

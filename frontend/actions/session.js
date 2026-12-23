@@ -9,6 +9,7 @@ import { fetchLikes, clearLikes } from './like_action';
 export const RECEIVE_CURRENT_USER = 'RECEIVE_CURRENT_USER';
 export const LOGOUT_CURRENT_USER = 'LOGOUT_CURRENT_USER'; 
 export const SESSION_EXPIRED = 'SESSION_EXPIRED';
+export const SESSION_EXPIRY_SEEN = 'SESSION_EXPIRY_SEEN';
 export const RECEIVE_SESSION_ERRORS = 'RECEIVE_SESSION_ERRORS';
 export const CLEAR_SESSION_ERRORS = 'CLEAR_SESSION_ERRORS';
 
@@ -59,6 +60,9 @@ export const expireSession = () => dispatch => {
     dispatch(clearLikes());
     dispatch({ type: SESSION_EXPIRED });
 };
+
+// The login page has shown "your session ended"; don't show it again on a later visit.
+export const acknowledgeExpiry = () => ({ type: SESSION_EXPIRY_SEEN });
 
 // Logs out in the browser even if the server already ended the session.
 export const logout = () => dispatch => (
