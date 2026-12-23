@@ -55,7 +55,7 @@ export default function EventDashboard() {
       </section>
 
       <h2>Sales by ticket type</h2>
-      <table className="organizer-table" aria-label="Sales by ticket type">
+      <div className="table-scroll"><table className="organizer-table" aria-label="Sales by ticket type">
         <thead><tr><th scope="col">Ticket</th><th scope="col">Price</th><th scope="col">Sold</th><th scope="col">Revenue</th></tr></thead>
         <tbody>
           {event.ticket_types.map((type) => (
@@ -65,11 +65,11 @@ export default function EventDashboard() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
 
       <h2>Attendees</h2>
       {event.attendees.length === 0 ? <p>No one has tickets yet.</p> : (
-        <table className="organizer-table" aria-label="Attendees">
+        <div className="table-scroll"><table className="organizer-table" aria-label="Attendees">
           <thead><tr><th scope="col">Name</th><th scope="col">Tickets</th><th scope="col">Order</th><th scope="col">Ordered</th></tr></thead>
           <tbody>
             {event.attendees.map((a) => (
@@ -79,7 +79,7 @@ export default function EventDashboard() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );
