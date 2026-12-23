@@ -13,7 +13,7 @@ export default function SavedEvents() {
   const likes = useSelector((state) => state.entities.likes);
   const events = useSelector(selectEventsByStart);
 
-  useEffect(() => { dispatch(fetchEvents()).catch(() => {}); }, []);
+  useEffect(() => { dispatch(fetchEvents({ saved: 1 })).catch(() => {}); }, []);
 
   const savedIds = new Set(Object.values(likes).filter((l) => l.user_id === userId).map((l) => l.event_id));
   const saved = events.filter((event) => savedIds.has(event.id));

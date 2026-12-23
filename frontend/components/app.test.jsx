@@ -13,7 +13,7 @@ const event = {
 };
 
 vi.mock("../util/event_util", () => ({
-  fetchEvents: vi.fn(() => Promise.resolve({ 5: event })),
+  fetchEvents: vi.fn(() => Promise.resolve({ events: [event], page: 1, total_pages: 1, total_count: 1, cities: ["Brooklyn"] })),
   fetchEvent: vi.fn(() => Promise.resolve(event)),
 }));
 vi.mock("../util/category_util", () => ({ fetchCategories: () => Promise.resolve([]) }));
