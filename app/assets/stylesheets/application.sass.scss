@@ -30,3 +30,25 @@
 .order-cancel-yes { margin: 8px 8px 0 0; background: #b42318; color: #fff; border: 0; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
 .order-confirm span { display: block; margin-top: 8px; font-size: 14px; }
 @media (max-width: 600px) { .order-card { flex-direction: column; } .order-image { width: 100%; height: 140px; } }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.organizer { max-width: 1000px; margin: 40px auto; padding: 0 20px; color: #39364f; }
+.organizer-header { display: flex; justify-content: space-between; align-items: center; }
+.organizer h1 { font-size: 32px; font-weight: 800; color: #1e0a3c; }
+.organizer h2 { font-size: 20px; font-weight: 700; color: #1e0a3c; margin: 28px 0 8px; }
+.organizer a { color: #d1410c; font-weight: 600; }
+.organizer-create { padding: 10px 16px; border: 1px solid #d1410c; border-radius: 4px; text-decoration: none; }
+.organizer-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.organizer-totals > div { padding: 16px; border: 1px solid #eeedf2; border-radius: 8px; display: flex; flex-direction: column; }
+.stat-value { font-size: 28px; font-weight: 800; color: #1e0a3c; }
+.stat-label { font-size: 13px; color: #6f7287; }
+.organizer-list { list-style: none; padding: 0; }
+.organizer-row { display: flex; justify-content: space-between; gap: 24px; padding: 16px 0; border-bottom: 1px solid #eeedf2; }
+.organizer-row h3 { margin: 0 0 4px; font-size: 17px; }
+.organizer-row p { margin: 2px 0; font-size: 14px; }
+.organizer-row-stats { min-width: 220px; text-align: right; }
+.organizer-revenue { color: #6f7287; }
+.demo-tag { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #eeedf2; color: #6f7287; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.sold-bar { height: 6px; margin: 6px 0; border-radius: 3px; background: #eeedf2; overflow: hidden; }
+.sold-bar-fill { height: 100%; background: #d1410c; }
+@media (max-width: 640px) { .organizer-row { flex-direction: column; } .organizer-row-stats { text-align: left; } .organizer-totals { grid-template-columns: 1fr; } }
