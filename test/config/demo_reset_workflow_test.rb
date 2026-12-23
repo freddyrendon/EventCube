@@ -20,4 +20,11 @@ class DemoResetWorkflowTest < ActiveSupport::TestCase
     reset = steps.find { |s| s["run"].to_s.include?("bin/rails demo:reset") }
     assert_includes reset["if"].to_s, "env.DATABASE_URL != ''"
   end
+
+  test "passes the optional R2 secrets so the reset can delete visitors' photos" do
+    env = @job.fetch("env")
+    %w[R2_ACCOUNT_ID R2_BUCKET R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY].each do |key|
+      assert_equal "${{ secrets.#{key} }}", env[key], key
+    end
+  end
 end

@@ -58,6 +58,41 @@ class DemoSeedTest < ActiveSupport::TestCase
     assert_operator Event.where(seeded: true).count, :>=, 40
   end
 
+  def visitor_event_with_photo(age)
+    event = Event.create!(user: users(:other), category: categories(:music), event_title: "Old #{SecureRandom.hex(2)}", event_body: "x",
+                          venue_name: "Hall", city: "Austin", starts_at: 3.days.from_now, ends_at: 3.days.from_now + 2.hours)
+    event.photo.attach(io: file_fixture("photo.png").open, filename: "photo.png", content_type: "image/png")
+    event.update_columns(created_at: age)
+    event.photo.blob.update_columns(created_at: age)
+    event
+  end
+
+  test "reset deletes the photos of the visitor events it removes" do
+    blob = visitor_event_with_photo(2.days.ago).photo.blob
+
+    DemoSeed.reset!(purge_files: true)
+
+    assert_not ActiveStorage::Blob.exists?(blob.id)
+    assert_not blob.service.exist?(blob.key), "the file itself is gone"
+  end
+
+  test "without access to the photo storage, reset keeps the photos for a later sweep" do
+    blob = visitor_event_with_photo(2.days.ago).photo.blob
+
+    DemoSeed.reset!(purge_files: false)
+    assert ActiveStorage::Blob.exists?(blob.id), "kept: deleting the row would orphan the file"
+    assert blob.service.exist?(blob.key)
+
+    DemoSeed.reset!(purge_files: true)
+    assert_not ActiveStorage::Blob.exists?(blob.id), "swept once storage is reachable"
+  end
+
+  test "only purges files when the storage is reachable: anywhere outside production, or production with R2" do
+    assert DemoSeed.storage_reachable?(env: ActiveSupport::EnvironmentInquirer.new("test"), vars: {})
+    assert_not DemoSeed.storage_reachable?(env: ActiveSupport::EnvironmentInquirer.new("production"), vars: {})
+    assert DemoSeed.storage_reachable?(env: ActiveSupport::EnvironmentInquirer.new("production"), vars: { "R2_BUCKET" => "eventcube" })
+  end
+
   test "re-running keeps demo event ids and visitors' likes, and moves dates forward" do
     DemoSeed.run!
     event = Event.where(seeded: true).order(:id).first
