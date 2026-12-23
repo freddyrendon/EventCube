@@ -3,7 +3,7 @@ class Api::EventsController < ApplicationController
   before_action :find_own_event, only: [ :update, :destroy ]
 
   def index
-    @events = Event.includes(:user).with_attached_photo
+    @events = Event.includes(:user, :category).with_attached_photo
     render :index
   end
 

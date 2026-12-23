@@ -22,6 +22,7 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal({ "id" => users(:demo).id, "first_name" => "Demo" }, response.parsed_body["host"])
+    assert_equal({ "id" => categories(:music).id, "title" => "Music", "slug" => "music" }, response.parsed_body["category"])
   end
 
   test "show returns 404 for a missing event" do

@@ -1,6 +1,6 @@
 class Api::CategoriesController < ApplicationController
   def index
-    @categories = Categorie.all
+    @categories = Category.order(:title)
     render :index
   end
 end

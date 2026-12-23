@@ -12,16 +12,15 @@ Event.destroy_all
 puts "destroying all Events"
 User.destroy_all
 puts "destroying all Users"
-Categorie.destroy_all
+Category.destroy_all
 
-# Ids match the category <select> in the event forms (proper categories come in Phase 2).
 {
-  1 => "Festivals", 2 => "Sports", 3 => "Music", 4 => "Performing & Visual Arts",
-  5 => "Travel & Outdoor", 6 => "Health", 7 => "Hobbies", 8 => "Business",
-  9 => "Food & Drink", 10 => "Sports & Fitness"
-}.each { |id, title| Categorie.create!(id: id, title: title) }
+  1 => "Music", 2 => "Sports & Fitness", 3 => "Food & Drink", 4 => "Nightlife",
+  5 => "Performing & Visual Arts", 6 => "Business", 7 => "Health", 8 => "Hobbies",
+  9 => "Travel & Outdoor", 10 => "Community"
+}.each { |id, title| Category.create!(id: id, title: title) }
 ActiveRecord::Base.connection.reset_pk_sequence!("categories")
-puts "created #{Categorie.count} categories"
+puts "created #{Category.count} categories"
 
 
 demo = User.create!(first_name: "demo", last_name: "test", email: "demo@user.com", password: "demouser")

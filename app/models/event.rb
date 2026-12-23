@@ -24,19 +24,17 @@ class Event < ApplicationRecord
 
     has_one_attached :photo
 
+    belongs_to :category
+
 
     belongs_to :user,
     primary_key: :id,
     foreign_key: :host_id,
     class_name: :User
 
-    # belongs_to :categorie,
-    # primary_key: :id,
-    # foreign_key: :category_id,
-    # class_name: :Categorie
-
     has_many :likes,
     primary_key: :id,
     foreign_key: :event_id,
-    class_name: :Like
+    class_name: :Like,
+    dependent: :destroy
 end
