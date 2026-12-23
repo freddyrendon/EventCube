@@ -51,11 +51,16 @@ export const login = user => dispatch => (
     ))
 );
 
+// Forget the logged-in user in this browser (after logout, or when the server says the
+// session is gone, e.g. the shared demo account logged in somewhere else).
+export const expireSession = () => dispatch => {
+    dispatch(clearLikes());
+    dispatch(logoutCurrentUser());
+};
+
+// Logs out in the browser even if the server already ended the session.
 export const logout = () => dispatch => (
-    logOut().then(() => {
-        dispatch(clearLikes());
-        dispatch(logoutCurrentUser());
-    })
+    logOut().catch(() => {}).then(() => dispatch(expireSession()))
 );
 
 export const removeErrors = () => dispatch => (

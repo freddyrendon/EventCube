@@ -6,7 +6,8 @@ const useLoggedIn = () => useSelector((state) => Boolean(state.session?.currentU
 
 // Only follow in-app paths after login, never another site ("//evil.com", "https://...").
 export function safeRedirectPath(from) {
-  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+  const external = typeof from !== "string" || !from.startsWith("/") || from.startsWith("//") || from.startsWith("/\\");
+  return external ? "/" : from;
 }
 
 // Pages that need an account. Visitors go to login and come back here afterwards.

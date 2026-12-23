@@ -76,4 +76,14 @@ describe("SaveButton", () => {
 
     await vi.waitFor(() => expect(onLoginRequired).toHaveBeenCalled());
   });
+
+  it("forgets the expired login so the login form actually shows", async () => {
+    LikeUtil.createLike.mockImplementationOnce(() => Promise.reject({ status: 401, responseJSON: ["You need to log in first."] }));
+    const store = renderWith({ session: { currentUser: { id: 1 } }, entities: { users: {}, events: {}, likes: { 3: { id: 3, event_id: 8, user_id: 1 } } } }, { onLoginRequired: vi.fn() });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save event" }));
+
+    await vi.waitFor(() => expect(store.getState().session.currentUser).toBeNull());
+    expect(store.getState().entities.likes).toEqual({});
+  });
 });

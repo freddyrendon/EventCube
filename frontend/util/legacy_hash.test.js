@@ -14,4 +14,9 @@ describe("legacyHashPath", () => {
     expect(legacyHashPath("#/")).toBeNull();
     expect(legacyHashPath("#about")).toBeNull();
   });
+
+  it("ignores hashes that would point at another site", () => {
+    expect(legacyHashPath("#//evil.com")).toBeNull();
+    expect(legacyHashPath("#/\\evil.com")).toBeNull();
+  });
 });

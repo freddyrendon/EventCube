@@ -32,7 +32,7 @@ describe("safeRedirectPath", () => {
   });
 
   it("refuses anything that could leave the site", () => {
-    ["//evil.com", "https://evil.com", "javascript:alert(1)", "", undefined, null, "events"].forEach((from) =>
+    ["//evil.com", "/\\evil.com", "https://evil.com", "javascript:alert(1)", "", undefined, null, "events"].forEach((from) =>
       expect(safeRedirectPath(from)).toBe("/")
     );
   });
