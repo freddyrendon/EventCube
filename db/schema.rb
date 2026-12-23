@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_003321) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_003831) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,10 +46,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_003321) do
     t.string "title", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug", null: false
+    t.index ["slug"], name: "index_categories_on_slug", unique: true
+    t.index ["title"], name: "index_categories_on_title", unique: true
   end
 
   create_table "events", force: :cascade do |t|
-    t.integer "category_id", null: false
+    t.bigint "category_id", null: false
     t.string "event_title", null: false
     t.text "event_body", null: false
     t.string "location", null: false
@@ -96,4 +99,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_003321) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "events", "categories"
 end

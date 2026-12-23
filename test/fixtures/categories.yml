@@ -1,5 +1,3 @@
-_fixture:
-  model_class: Categorie
-
 music:
   title: Music
+  slug: music
