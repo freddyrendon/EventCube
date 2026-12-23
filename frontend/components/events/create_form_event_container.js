@@ -2,6 +2,7 @@ import { connect } from "react-redux";
 import { createEvent, clearEventErrors } from "../../actions/event_action";
 import { logout } from "../../actions/session";
 import CreateEvent from "./create_form_event";
+import { withRouterProps } from "../../util/route_util";
 
 const mSTP = state => ({
     event: { event_title: '', event_body: '', photoUrl: null },
@@ -15,4 +16,4 @@ const mDTP = dispatch => ({
     clearEventErrors: () => dispatch(clearEventErrors())
 });
 
-export default connect(mSTP, mDTP)(CreateEvent)
+export default withRouterProps(connect(mSTP, mDTP)(CreateEvent));

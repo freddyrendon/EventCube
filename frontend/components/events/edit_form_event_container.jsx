@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { connect } from "react-redux";
 import { clearEventErrors, fetchEvent, updateEvent } from "../../actions/event_action";
 import EditEvent from "./edit_form_event";
+import { withRouterProps } from "../../util/route_util";
 
 // Loads the event first when the page is opened directly (e.g. after a reload).
 export function EditEventPage(props) {
@@ -26,4 +27,4 @@ const mDTP = (dispatch) => ({
   updateEvent: (formData, eventId) => dispatch(updateEvent(formData, eventId)),
 });
 
-export default connect(mSTP, mDTP)(EditEventPage);
+export default withRouterProps(connect(mSTP, mDTP)(EditEventPage));

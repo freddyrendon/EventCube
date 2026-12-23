@@ -50,7 +50,7 @@ function EventShow(props) {
                                     {isHost && !props.event.seeded && (
                                         <>
                                             <div className="event-edit-button">
-                                                <Link to={`/events/Editform/${props.event.id}`} className="edit-button">
+                                                <Link to={`/events/${props.event.id}/edit`} className="edit-button">
                                                     <FontAwesomeIcon icon={faEdit} /> Edit Event
                                                 </Link>
                                             </div>
@@ -63,7 +63,7 @@ function EventShow(props) {
                                         </>
                                     )}
 
-                                    <SaveButton eventId={props.event.id} onLoginRequired={() => props.history.push("/login")} />
+                                    <SaveButton eventId={props.event.id} onLoginRequired={() => props.history.push("/login", { state: { from: `/events/${props.event.id}` } })} />
 
                                 </div>
 
