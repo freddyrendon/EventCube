@@ -10,6 +10,9 @@ Rails.application.routes.draw do
     resources :orders, only: [ :index, :create ] do
       member { patch :cancel }
     end
+    namespace :organizer do
+      resources :events, only: [ :index, :show ]
+    end
   end
 
   # Real frontend URLs (/events/12) load the app on reload or when shared. API paths,
