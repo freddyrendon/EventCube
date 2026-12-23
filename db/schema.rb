@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_003831) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_004438) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,15 +55,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_003831) do
     t.bigint "category_id", null: false
     t.string "event_title", null: false
     t.text "event_body", null: false
-    t.string "location", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "event_start_date"
-    t.string "event_start_time"
     t.integer "host_id"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "time_zone", default: "America/New_York", null: false
+    t.string "venue_name", null: false
+    t.string "address"
+    t.string "city", null: false
     t.index ["category_id"], name: "index_events_on_category_id"
+    t.index ["city"], name: "index_events_on_city"
     t.index ["event_title"], name: "index_events_on_event_title"
-    t.index ["location"], name: "index_events_on_location"
+    t.index ["starts_at"], name: "index_events_on_starts_at"
   end
 
   create_table "likes", force: :cascade do |t|

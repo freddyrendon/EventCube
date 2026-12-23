@@ -1,8 +1,11 @@
 concert:
   host_id: <%= ActiveRecord::FixtureSet.identify(:demo) %>
-  category_id: <%= ActiveRecord::FixtureSet.identify(:music) %>
+  category: music
   event_title: Rooftop Jazz Night
   event_body: Live jazz on the roof.
-  location: Brooklyn, NY
-  event_start_date: "2027-01-15"
-  event_start_time: "19:00"
+  venue_name: The Roof at Pier 5
+  address: 5 Pier Rd
+  city: Brooklyn
+  time_zone: America/New_York
+  starts_at: 2027-01-16 00:00:00 UTC
+  ends_at: 2027-01-16 03:00:00 UTC

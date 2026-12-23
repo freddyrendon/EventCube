@@ -3,7 +3,7 @@ class Api::EventsController < ApplicationController
   before_action :find_own_event, only: [ :update, :destroy ]
 
   def index
-    @events = Event.includes(:user, :category).with_attached_photo
+    @events = Event.includes(:user, :category).with_attached_photo.order(:starts_at)
     render :index
   end
 
@@ -51,10 +51,13 @@ class Api::EventsController < ApplicationController
     params.require(:event).permit(
       :event_title,
       :event_body,
-      :location,
       :category_id,
-      :event_start_date,
-      :event_start_time,
+      :time_zone,
+      :starts_at_local,
+      :ends_at_local,
+      :venue_name,
+      :address,
+      :city,
       :photo
     ).tap do |permitted|
       # The forms send "undefined" or the current photo URL when no new file was
