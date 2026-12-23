@@ -20,6 +20,7 @@ class User < ApplicationRecord
     validates :password_digest, :session_token, :first_name, :last_name, :email, presence: true
     validates :email, :session_token, uniqueness: true
     validates :password, length: { minimum: 6 }, allow_nil: true
+    validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
 
     attr_reader :password
 

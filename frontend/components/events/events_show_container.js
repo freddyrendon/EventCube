@@ -7,7 +7,7 @@ import EventShow from "./event_show";
 const mSTP = (state, ownProps) => {
     return {
         event: state.entities.events[ownProps.match.params.eventId],
-        currentUser: state.entities.users[state.session.id]
+        currentUser: state.session.currentUser
     }
 };
 

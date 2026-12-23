@@ -1,13 +1,27 @@
 require "test_helper"
 
 class Api::EventsTest < ActionDispatch::IntegrationTest
-  test "index lists events, including ones without a photo" do
+  def event_params(overrides = {})
+    {
+      event_title: "Photo Walk", event_body: "Bring a camera.", location: "Queens, NY",
+      category_id: categories(:music).id, event_start_date: "2027-02-10", event_start_time: "19:30"
+    }.merge(overrides)
+  end
+
+  test "index lists events, including ones without a photo, when logged out" do
     get api_events_path, as: :json
 
     assert_response :success
     concert = response.parsed_body[events(:concert).id.to_s]
     assert_equal "Rooftop Jazz Night", concert["event_title"]
     assert_nil concert["photoUrl"]
+  end
+
+  test "show works logged out and includes the host" do
+    get api_event_path(events(:concert)), as: :json
+
+    assert_response :success
+    assert_equal({ "id" => users(:demo).id, "first_name" => "Demo" }, response.parsed_body["host"])
   end
 
   test "show returns 404 for a missing event" do
@@ -17,15 +31,28 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Event does not exist" ], response.parsed_body
   end
 
+  test "create requires login" do
+    assert_no_difference "Event.count" do
+      post api_events_path, params: { event: event_params }
+    end
+
+    assert_response :unauthorized
+    assert_equal [ "You need to log in first." ], response.parsed_body
+  end
+
+  test "create makes the logged-in user the host, ignoring host_id" do
+    sign_in_as users(:demo)
+
+    post api_events_path, params: { event: event_params(host_id: users(:other).id) }
+
+    assert_response :success
+    assert_equal users(:demo).id, Event.find_by!(event_title: "Photo Walk").host_id
+  end
+
   test "create attaches an uploaded photo" do
     sign_in_as users(:demo)
 
-    post api_events_path, params: { event: {
-      event_title: "Photo Walk", event_body: "Bring a camera.", location: "Queens, NY",
-      category_id: categories(:music).id, host_id: users(:demo).id,
-      event_start_date: "2027-02-10", event_start_time: "19:30",
-      photo: fixture_file_upload("photo.png", "image/png")
-    } }
+    post api_events_path, params: { event: event_params(photo: fixture_file_upload("photo.png", "image/png")) }
 
     assert_response :success
     assert Event.find_by!(event_title: "Photo Walk").photo.attached?
@@ -36,11 +63,7 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:demo)
 
     # The form sends the literal string "undefined" when no file was picked.
-    post api_events_path, params: { event: {
-      event_title: "No Photo Meetup", event_body: "Just people.", location: "Queens, NY",
-      category_id: categories(:music).id, host_id: users(:demo).id,
-      event_start_date: "2027-02-10", event_start_time: "19:30", photo: "undefined"
-    } }
+    post api_events_path, params: { event: event_params(event_title: "No Photo Meetup", photo: "undefined") }
 
     assert_response :success
     assert_not Event.find_by!(event_title: "No Photo Meetup").photo.attached?
@@ -57,5 +80,31 @@ class Api::EventsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "Renamed", event.reload.event_title
     assert event.photo.attached?
+  end
+
+  test "another user cannot update someone else's event" do
+    sign_in_as users(:other)
+
+    patch api_event_path(events(:concert)), params: { event: { event_title: "Hijacked" } }
+
+    assert_response :not_found
+    assert_equal "Rooftop Jazz Night", events(:concert).reload.event_title
+  end
+
+  test "another user cannot delete someone else's event" do
+    sign_in_as users(:other)
+
+    assert_no_difference "Event.count" do
+      delete api_event_path(events(:concert))
+    end
+    assert_response :not_found
+  end
+
+  test "update and delete require login" do
+    patch api_event_path(events(:concert)), params: { event: { event_title: "Hijacked" } }
+    assert_response :unauthorized
+
+    delete api_event_path(events(:concert))
+    assert_response :unauthorized
   end
 end

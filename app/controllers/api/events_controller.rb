@@ -1,87 +1,65 @@
 class Api::EventsController < ApplicationController
-    # before_action :require_logged_in, only: [:create, :update, :destroy]
+  before_action :require_logged_in, except: [ :index, :show ]
+  before_action :find_own_event, only: [ :update, :destroy ]
 
-    def index
-        @events = Event.all
+  def index
+    @events = Event.includes(:user).with_attached_photo
+    render :index
+  end
 
-        render :index
+  def show
+    @event = Event.find_by(id: params[:id])
+    if @event
+      render :show
+    else
+      render json: [ "Event does not exist" ], status: :not_found
     end
+  end
 
-    def show
-        @event = Event.find_by(id: params[:id])
-        if @event
-            render :show
-        else
-            render json: [ "Event does not exist" ], status: 404
-        end
+  def create
+    @event = current_user.events.new(event_params)
+
+    if @event.save
+      render :show
+    else
+      render json: @event.errors.full_messages, status: :unprocessable_entity
     end
+  end
 
-    def create
-        @event = Event.new(event_params)
-
-        if @event.save
-            render :show
-        else
-            render json: @event.errors.full_messages, status: 422
-        end
+  def update
+    if @event.update(event_params)
+      render :show
+    else
+      render json: @event.errors.full_messages, status: :unprocessable_entity
     end
+  end
 
+  def destroy
+    @event.destroy!
+    render :show
+  end
 
-    def destroy
-        @event = Event.find(params[:id])
+  private
 
-        if @event.destroy
-            render :show
-        else
-            render json: @event.errors.full_messages, status: 422
-        end
+  # Only the host can change an event; anyone else gets the same 404 as a missing event.
+  def find_own_event
+    @event = current_user.events.find_by(id: params[:id])
+    render json: [ "Event does not exist" ], status: :not_found unless @event
+  end
+
+  def event_params
+    params.require(:event).permit(
+      :event_title,
+      :event_body,
+      :location,
+      :category_id,
+      :event_start_date,
+      :event_start_time,
+      :photo
+    ).tap do |permitted|
+      # The forms send "undefined" or the current photo URL when no new file was
+      # picked; only an actual upload should replace the photo.
+      permitted.delete(:photo) unless permitted[:photo].is_a?(ActionDispatch::Http::UploadedFile)
     end
-
-    # def new
-    #     render :new
-    # end
-
-    def update
-        @event = Event.find_by(id: params[:id])
-        if @event.update(event_params)
-            render :show
-        else
-            render json: @event.errors.full_messages, status: :unprocessable_entity
-        end
-    end
-
-    # def hosted_events
-    #     @events = User.find_by(id: params[:user_id]).hosted_events
-
-    #     if @events
-    #         render :index
-    #     else
-    #         render json: @event.errors.full_messages, status: 422
-    #     end
-    # end
-
-    # def genre
-    #     @events = Event.find_by(:genre, params[:genre])
-
-    #     render :index
-    # end
-
-    private
-
-    def event_params
-        params.require(:event).permit(
-        :event_title,
-        :event_body,
-        :location,
-        :category_id,
-        :event_start_date,
-        :event_start_time,
-        :host_id,
-        :photo
-        ).tap do |permitted|
-          # The forms send "undefined" or the current photo URL when no new file was
-          # picked; only an actual upload should replace the photo.
-          permitted.delete(:photo) unless permitted[:photo].is_a?(ActionDispatch::Http::UploadedFile)
-        end
-    end
+  end
 end

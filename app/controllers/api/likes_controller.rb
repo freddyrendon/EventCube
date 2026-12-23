@@ -1,33 +1,25 @@
 class Api::LikesController < ApplicationController
-    def index
-        if params[:user_id]
-            @likes = Like.where(user_id: params[:user_id])
-        else
-        @likes = Like.all
-        end
-        render :index
-    end
+  before_action :require_logged_in, except: [ :index ]
 
-    def create
-        @like = Like.new(like_params)
-        if @like.save!
-            render :show
-        else
-            render json: [ "something went wrong! please try again" ], status: 422
-        end
-    end
+  def index
+    @likes = current_user ? current_user.likes : Like.none
+    render :index
+  end
 
-    def destroy
-        @like = Like.find(params[:id])
-        if @like.destroy
-            render :show
-        else
-        render json: [ "something went wrong! please try again" ], status: 422
-        end
+  def create
+    @like = current_user.likes.new(event_id: params.require(:like)[:event_id])
+    if @like.save
+      render :show
+    else
+      render json: @like.errors.map(&:message), status: :unprocessable_entity
     end
+  end
 
-    private
-    def like_params
-        params.require(:like).permit(:user_id, :event_id)
-    end
+  def destroy
+    @like = current_user.likes.find_by(id: params[:id])
+    return render json: [ "Like does not exist" ], status: :not_found unless @like
+
+    @like.destroy!
+    render :show
+  end
 end

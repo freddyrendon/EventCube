@@ -8,7 +8,6 @@ class EditEvent extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            host_id: this.props.event.host_id,
             category_id: this.props.event.category_id,
             event_title: this.props.event.event_title,
             event_body: this.props.event.event_body,
@@ -42,7 +41,6 @@ class EditEvent extends React.Component {
     handleSubmit(e) {
         e.preventDefault();
         const formData = new FormData();
-        formData.append('event[host_id]', this.state.host_id);
         formData.append('event[category_id]', this.state.category_id);
         formData.append('event[event_title]', this.state.event_title);
         formData.append('event[event_body]', this.state.event_body);

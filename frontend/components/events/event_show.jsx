@@ -9,13 +9,15 @@ import { faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
 function EventShow(props) {
 
 
-    useEffect(() => { props.fetchEvent(props.match.params.eventId) }, []);
+    const eventId = props.match.params.eventId;
+    useEffect(() => { props.fetchEvent(eventId) }, [eventId]);
 
     
 
-    const removeEvent = (eventId) => {
-        props.deleteEvent(eventId)
+    const isHost = !!props.currentUser && props.currentUser.id === props.event?.host_id;
 
+    const removeEvent = (eventId) => {
+        props.deleteEvent(eventId).then(() => props.history.push("/events"));
     }
 
     if (!props.event) {
@@ -38,17 +40,21 @@ function EventShow(props) {
 
 
 
-                                    <div className="event-edit-button">
-                                        <Link to={`/events/Editform/${props.event.id}`} className="edit-button">
-                                            <FontAwesomeIcon icon={faEdit} /> Edit Event
-                                        </Link>
-                                    </div>
+                                    {isHost && (
+                                        <>
+                                            <div className="event-edit-button">
+                                                <Link to={`/events/Editform/${props.event.id}`} className="edit-button">
+                                                    <FontAwesomeIcon icon={faEdit} /> Edit Event
+                                                </Link>
+                                            </div>
 
-                                    <div className="event-delete-button">
-                                        <button className="delete-button" onClick={() => removeEvent(props.event.id)}>
-                                            <FontAwesomeIcon icon={faTrash} /> Delete Event
-                                        </button>
-                                    </div>
+                                            <div className="event-delete-button">
+                                                <button className="delete-button" onClick={() => removeEvent(props.event.id)}>
+                                                    <FontAwesomeIcon icon={faTrash} /> Delete Event
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
 
                                     <Likes eventId={props?.event?.id}/>
 
