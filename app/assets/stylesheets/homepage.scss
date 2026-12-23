@@ -5,7 +5,9 @@
 .hero-lede { max-width: 560px; margin: 0 0 28px; font-size: 18px; line-height: 1.5; color: #e4e0ff; }
 .hero-search { display: flex; gap: 8px; max-width: 620px; padding: 6px; background: var(--white); border-radius: var(--radius-pill); box-shadow: var(--shadow); }
 .hero-search input { flex: 1; min-width: 0; height: 48px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); font: inherit; font-size: 16px; color: var(--text); }
-.hero-search input:focus { outline: none; }
+.hero-search input:focus { outline: none; box-shadow: none; } // the ring is drawn on the whole pill below
+.hero-search:focus-within { box-shadow: 0 0 0 3px var(--white), 0 0 0 6px var(--accent); }
+.hero .pill:focus-visible { outline-color: var(--white); }
 .hero-search .button { min-height: 48px; }
 .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 

@@ -1,8 +1,9 @@
 import { connect } from "react-redux";
+import { DEMO_USER } from "../nav_bar/nav_bar";
 import { Link } from "react-router-dom";
 import SessionForm from "./session_form";
 import { withRouterProps } from "../../util/route_util";
-import { signup, removeErrors } from "../../actions/session";
+import { login, signup, removeErrors } from "../../actions/session";
 import React from "react";
 
 // Switching between log in and sign up keeps where the visitor was headed (state.from).
@@ -20,6 +21,7 @@ const mSTP = ({ errors, session }, ownProps) => ({
 })
 
 const mDTP = dispatch => ({
+    onDemo: () => dispatch(login(DEMO_USER)),
     processForm: (user) => dispatch(signup(user)),
     removeErrors: () => dispatch(removeErrors())
 })

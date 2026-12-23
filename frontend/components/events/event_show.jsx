@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import EventCover from "./event_cover";
 import Loading from "../common/loading";
+import ErrorState from "../common/error_state";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faEdit, faCalendar, faLocationDot } from "@fortawesome/free-solid-svg-icons";
@@ -18,17 +19,27 @@ const firstMessage = (err, fallback) => (Array.isArray(err?.responseJSON) && err
 function EventShow(props) {
   const eventId = props.match.params.eventId;
   const [notFound, setNotFound] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [actionError, setActionError] = useState(null);
+
+  // A 404 means the event is gone; anything else gets a retry.
+  const load = () => {
+    setLoadFailed(false);
+    Promise.resolve(props.fetchEvent(eventId)).catch((err) => {
+      if (err && err.status === 404) setNotFound(true); else setLoadFailed(true);
+    });
+  };
 
   useEffect(() => {
     setNotFound(false);
     setActionError(null);
-    Promise.resolve(props.fetchEvent(eventId)).catch(() => setNotFound(true));
+    load();
   }, [eventId]);
 
   const { event } = props;
 
   if (!event) {
+    if (loadFailed) return <ErrorState message="This event couldn't be loaded." onRetry={load} />;
     if (!notFound) return <Loading label="Loading event" />;
     return (
       <div className="event-not-found">
