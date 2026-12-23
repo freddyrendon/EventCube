@@ -42,15 +42,16 @@ class LikeIndex extends React.Component {
         return false;
     }
 
-    handleLikeToggle() {
+    handleLikeToggle(e) {
+        e.stopPropagation();
+        if (!this.props.currentUser) {
+            this.props.history.push("/login");
+            return;
+        }
         if (this.state.isLiked) {
             this.props.deleteLike(this.state.likeId);
         } else {
-            const like = {
-                user_id: this.props.currentUser,
-                event_id: this.props.eventId
-            };
-            this.props.createLike(like);
+            this.props.createLike({ event_id: this.props.eventId });
         }
     }
 
