@@ -1,3 +1,5 @@
+import Loading from "../common/loading";
+import ErrorState from "../common/error_state";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cancelOrder, fetchOrders } from "../../util/order_util";
@@ -58,16 +60,18 @@ export default function MyTickets() {
   const [orders, setOrders] = useState(null);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  const load = () => {
+    setFailed(false);
     fetchOrders().then(setOrders).catch(() => setFailed(true));
-  }, []);
+  };
+  useEffect(load, []);
 
   const replace = (updated) => setOrders((current) => ({
     ...current, upcoming: current.upcoming.map((o) => (o.id === updated.id ? updated : o)),
   }));
 
-  if (failed) return <div className="my-tickets"><p>Your tickets couldn't be loaded. Please try again.</p></div>;
-  if (!orders) return <div className="my-tickets" aria-busy="true" />;
+  if (failed) return <div className="my-tickets"><h1>My tickets</h1><ErrorState message="Your tickets couldn't be loaded." onRetry={load} /></div>;
+  if (!orders) return <div className="my-tickets"><h1>My tickets</h1><Loading label="Loading your tickets" /></div>;
 
   const none = orders.upcoming.length === 0 && orders.past.length === 0;
 

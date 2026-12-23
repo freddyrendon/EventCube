@@ -1,10 +1,11 @@
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import SignupFormContainer from "./session_form/signup_contain";
 import LoginFormContainer from "./session_form/login_form_container";
 import { RequireAuth, GuestOnly } from "../util/route_util";
 import NavBar from "./nav_bar/nav_bar";
 import Footer from "../footer/footer";
+import NotFound from "./common/not_found";
 import BrowsePage from "./events/event_index";
 import EventShow from "./events/events_show_container";
 import CreateEventFormContainer from "./events/create_form_event_container";
@@ -32,7 +33,7 @@ const App = () => (
       <Route path="/organizer/events/:eventId" element={<RequireAuth><EventDashboard /></RequireAuth>} />
       <Route path="/login" element={<GuestOnly><LoginFormContainer /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><SignupFormContainer /></GuestOnly>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </main>
     <Footer />

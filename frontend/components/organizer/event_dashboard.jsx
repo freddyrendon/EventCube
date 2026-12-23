@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import Loading from "../common/loading";
+import ErrorState from "../common/error_state";
 import { Link, useParams } from "react-router-dom";
 import { fetchMyEvent } from "../../util/organizer_util";
 import { formatEventRange } from "../../util/event_time";
@@ -9,15 +11,19 @@ import { SoldBar } from "./dashboard";
 export default function EventDashboard() {
   const { eventId } = useParams();
   const [event, setEvent] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null); // null, "missing" or "error"
 
-  useEffect(() => {
+  const load = () => {
     setEvent(null);
-    setFailed(false);
-    fetchMyEvent(eventId).then(setEvent).catch(() => setFailed(true));
-  }, [eventId]);
+    setFailed(null);
+    fetchMyEvent(eventId).then(setEvent).catch((err) => setFailed(err && err.status === 404 ? "missing" : "error"));
+  };
+  useEffect(load, [eventId]);
 
-  if (failed) {
+  if (failed === "error") {
+    return <div className="organizer"><ErrorState message="This event couldn't be loaded." onRetry={load} /></div>;
+  }
+  if (failed === "missing") {
     return (
       <div className="organizer">
         <h1>We couldn't find that event.</h1>
@@ -25,7 +31,7 @@ export default function EventDashboard() {
       </div>
     );
   }
-  if (!event) return <div className="organizer" aria-busy="true" />;
+  if (!event) return <div className="organizer"><Loading label="Loading event" /></div>;
 
   return (
     <div className="organizer">

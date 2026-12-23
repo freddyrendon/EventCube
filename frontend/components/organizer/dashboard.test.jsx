@@ -54,6 +54,6 @@ describe("Organizer dashboard", () => {
     OrganizerUtil.fetchMyEvents.mockRejectedValue({ status: 500 });
     renderPage();
 
-    expect(await screen.findByText("Your events couldn't be loaded. Please try again.")).toBeTruthy();
+    expect(await screen.findByText("Your events couldn't be loaded.")).toBeTruthy();
   });
 });

@@ -35,7 +35,7 @@ export default function NavBar() {
       <div className="site-header-inner">
         <Logo />
 
-        <form className="header-search" role="search" onSubmit={submitSearch}>
+        <form className="header-search" role="search" aria-label="Site search" onSubmit={submitSearch}>
           <input type="search" placeholder="Search events" aria-label="Search events"
             value={search} onChange={(e) => setSearch(e.target.value)} />
           <button type="submit" className="visually-hidden">Search</button>

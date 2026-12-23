@@ -1,3 +1,5 @@
+import Loading from "../common/loading";
+import ErrorState from "../common/error_state";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useSearchParams } from "react-router-dom";
@@ -22,11 +24,12 @@ export default function BrowsePage({ embedded = false }) {
   const page = embedded ? undefined : searchParams.get("page") || undefined;
   const queryKey = embedded ? "" : searchParams.toString();
 
-  useEffect(() => {
+  const load = () => {
     const request = { ...(embedded ? {} : filters), tz: browserZone() };
     if (page) request.page = page;
     dispatch(browseEvents(request));
-  }, [queryKey]);
+  };
+  useEffect(load, [queryKey]);
 
   const update = (changes) => {
     const next = new URLSearchParams(searchParams);
@@ -56,7 +59,8 @@ export default function BrowsePage({ embedded = false }) {
         <p className="browse-count">{browse.totalCount} {browse.totalCount === 1 ? "event" : "events"}</p>
       )}
 
-      {browse.status === "failed" && <p className="browse-message">Events couldn't be loaded. Please try again.</p>}
+      {(browse.status === "loading" || browse.status === "idle") && events.length === 0 && <Loading label="Loading events" />}
+      {browse.status === "failed" && <ErrorState message="Events couldn't be loaded." onRetry={load} />}
 
       {browse.status === "loaded" && events.length === 0 && (
         <div className="browse-message">

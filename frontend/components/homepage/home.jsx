@@ -33,7 +33,7 @@ export default function Home() {
         <div className="hero-inner">
           <h1>Find something worth leaving the house for</h1>
           <p className="hero-lede">Concerts, food walks, workshops and meetups in seven cities. Save what you like, grab tickets, or host your own.</p>
-          <form className="hero-search" role="search" onSubmit={search}>
+          <form className="hero-search" role="search" aria-label="Find events" onSubmit={search}>
             <input type="search" aria-label="What are you looking for?" placeholder="Try “jazz”, “tacos” or “yoga”"
               value={term} onChange={(e) => setTerm(e.target.value)} />
             <button type="submit" className="button button-primary">Find events</button>

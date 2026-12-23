@@ -84,6 +84,6 @@ describe("MyTickets", () => {
     OrderUtil.fetchOrders.mockRejectedValue({ status: 500 });
     renderPage();
 
-    expect(await screen.findByText("Your tickets couldn't be loaded. Please try again.")).toBeTruthy();
+    expect(await screen.findByText("Your tickets couldn't be loaded.")).toBeTruthy();
   });
 });

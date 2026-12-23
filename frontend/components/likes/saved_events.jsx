@@ -1,4 +1,6 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import Loading from "../common/loading";
+import ErrorState from "../common/error_state";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { fetchEvents } from "../../actions/event_action";
@@ -13,7 +15,12 @@ export default function SavedEvents() {
   const likes = useSelector((state) => state.entities.likes);
   const events = useSelector(selectEventsByStart);
 
-  useEffect(() => { dispatch(fetchEvents({ saved: 1 })).catch(() => {}); }, []);
+  const [status, setStatus] = useState("loading");
+  const load = () => {
+    setStatus("loading");
+    Promise.resolve(dispatch(fetchEvents({ saved: 1 }))).then(() => setStatus("loaded"), () => setStatus("failed"));
+  };
+  useEffect(load, []);
 
   const savedIds = new Set(Object.values(likes).filter((l) => l.user_id === userId).map((l) => l.event_id));
   const saved = events.filter((event) => savedIds.has(event.id));
@@ -21,7 +28,9 @@ export default function SavedEvents() {
   return (
     <div className="saved-events">
       <h1>Saved events</h1>
-      {saved.length === 0 ? (
+      {status === "loading" && <Loading label="Loading saved events" />}
+      {status === "failed" && <ErrorState message="Your saved events couldn't be loaded." onRetry={load} />}
+      {status !== "loaded" ? null : saved.length === 0 ? (
         <p>Nothing saved yet. Tap the heart on any event to keep it here. <Link to="/events">Browse events</Link></p>
       ) : (
         <ul>

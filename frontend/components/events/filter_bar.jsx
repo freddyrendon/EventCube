@@ -20,7 +20,7 @@ export default function FilterBar({ filters, cities, onChange, onClear }) {
 
   return (
     <div className="filter-bar">
-      <form className="filter-search" role="search" onSubmit={(e) => { e.preventDefault(); onChange("q", search.trim()); }}>
+      <form className="filter-search" role="search" aria-label="Filter events" onSubmit={(e) => { e.preventDefault(); onChange("q", search.trim()); }}>
         <input type="search" aria-label="Search" placeholder="Search events, venues, cities"
           value={search} onChange={(e) => setSearch(e.target.value)} />
       </form>
