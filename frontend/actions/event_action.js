@@ -7,9 +7,11 @@ export const RECEIVE_EVENT_ERRORS = 'RECEIVE_EVENT_ERRORS';
 export const REMOVE_EVENT_ERRORS = 'REMOVE_EVENT_ERRORS'
 export const RECEIVE_GENRES = 'RECEIVE_GENRES'
 
- const receiveEvents = events => ({
+ // response: { events: [...], page, total_pages, total_count, cities }
+ const receiveEvents = ({ events, ...meta }) => ({
     type: RECEIVE_EVENTS,
-    events
+    events,
+    meta
 })
 
  const receiveEvent = event => ({
@@ -40,8 +42,8 @@ export const RECEIVE_GENRES = 'RECEIVE_GENRES'
     }
 }
 
-export const fetchEvents = () => dispatch => {
-    return EventAPIUtil.fetchEvents()
+export const fetchEvents = (filters) => dispatch => {
+    return EventAPIUtil.fetchEvents(filters)
         .then(events => dispatch(receiveEvents(events)))
 }
 
