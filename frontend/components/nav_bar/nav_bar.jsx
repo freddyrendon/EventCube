@@ -47,7 +47,7 @@ export default function NavBar() {
         </button>
 
         <nav id="site-menu" className={`site-menu${menuOpen ? " open" : ""}`} aria-label="Main">
-          <NavLink to="/events" className="nav-link">Browse</NavLink>
+          <NavLink to="/events" end className="nav-link">Browse</NavLink>
           {currentUser ? (
             <>
               <NavLink to="/organizer" className="nav-link">Organize</NavLink>

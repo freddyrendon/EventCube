@@ -3,13 +3,14 @@ import React from "react";
 let nextKey = 0;
 const newKey = () => `new-${(nextKey += 1)}`;
 
-// Editable rows: { key, id?, name, price (dollars, as typed), quantity, _destroy? }
-export const newTicketTypeRows = () => [{ key: newKey(), name: "General Admission", price: "0", quantity: "100" }];
+// Editable rows: { key, id?, name, price (dollars, as typed), quantity, salesEnd (local, optional), _destroy? }
+export const newTicketTypeRows = () => [{ key: newKey(), name: "General Admission", price: "0", quantity: "100", salesEnd: "" }];
 
 export const ticketTypeRowsFrom = (event) =>
   (event.ticket_types || []).map((type) => ({
     key: String(type.id), id: type.id, name: type.name,
     price: (type.price_cents / 100).toFixed(type.price_cents % 100 === 0 ? 0 : 2), quantity: String(type.quantity),
+    salesEnd: type.sales_end_at_local || "",
   }));
 
 const toCents = (price) => {
@@ -29,6 +30,7 @@ export function appendTicketTypes(formData, rows) {
     formData.append(field("name"), row.name);
     formData.append(field("price_cents"), toCents(row.price));
     formData.append(field("quantity"), row.quantity);
+    formData.append(field("sales_end_at_local"), row.salesEnd || "");
   });
 }
 
@@ -40,7 +42,7 @@ export default function TicketTypeFields({ rows, onChange }) {
   return (
     <fieldset className="ticket-type-fields">
       <legend>Tickets</legend>
-      <p className="field-hint">Use 0 for free tickets. Checkout is a demo, so no one is charged.</p>
+      <p className="field-hint">Use 0 for free tickets. Sales end at the start of the event unless you pick an earlier time. Checkout is a demo, so no one is charged.</p>
       {visible.map((row, i) => (
         <div key={row.key} className="ticket-type-row">
           <label>
@@ -54,6 +56,10 @@ export default function TicketTypeFields({ rows, onChange }) {
           <label>
             <span>Quantity</span>
             <input aria-label={`Quantity ${i + 1}`} type="number" min="1" value={row.quantity} onChange={(e) => update(row.key, { quantity: e.target.value })} />
+          </label>
+          <label>
+            <span>Sales end (optional)</span>
+            <input aria-label={`Sales end ${i + 1}`} type="datetime-local" value={row.salesEnd || ""} onChange={(e) => update(row.key, { salesEnd: e.target.value })} />
           </label>
           <button type="button" className="ticket-type-remove" aria-label={`Remove ${row.name || `ticket type ${i + 1}`}`} onClick={() => remove(row)}>Remove</button>
         </div>

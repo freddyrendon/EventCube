@@ -59,7 +59,7 @@ describe("App routes for a logged-in user", () => {
   it("shows the create form", () => {
     renderAt("/events/new", { currentUser: { id: 1, email: "demo@user.com" } });
 
-    expect(screen.getByPlaceholderText("Event Title")).toBeTruthy();
+    expect(screen.getByLabelText("Title")).toBeTruthy();
   });
 
   it("links to saved events from the header", () => {
