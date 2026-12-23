@@ -103,7 +103,7 @@ function EventShow(props) {
         <aside className="event-sidebar">
           <p className="event-sidebar-when">{when}</p>
           <p className="event-sidebar-where">{event.venue_name} · {event.city}</p>
-          <TicketsPanel event={event} />
+          <TicketsPanel key={event.id} event={event} />
           <div className="event-sidebar-save">
             <SaveButton eventId={event.id} onLoginRequired={loginThenBack} />
             <span>Save this event</span>
