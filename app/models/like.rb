@@ -15,6 +15,7 @@
 #
 class Like < ApplicationRecord
     validates :event_id, :user_id, presence: true
+    validates :event_id, uniqueness: { scope: :user_id, message: "You already saved this event." }
 
     belongs_to :user,
     primary_key: :id,

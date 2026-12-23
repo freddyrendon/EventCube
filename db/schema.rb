@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_234624) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_003321) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_234624) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id"], name: "index_likes_on_event_id"
+    t.index ["user_id", "event_id"], name: "index_likes_on_user_id_and_event_id", unique: true
     t.index ["user_id"], name: "index_likes_on_user_id"
   end
 
