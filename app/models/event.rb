@@ -66,7 +66,8 @@ class Event < ApplicationRecord
   # Without this, autosave's destroy! raises RecordNotDestroyed (a 500) instead of a message.
   def sold_ticket_types_kept
     ticket_types.select(&:marked_for_destruction?).each do |type|
-      errors.add(:base, "#{type.name} has tickets sold and can't be removed") if type.sold.positive?
+      # Any order counts, cancelled too: My Tickets still lists those orders' lines.
+      errors.add(:base, "#{type.name} has orders and can't be removed") if type.order_items.exists?
     end
   end
 
