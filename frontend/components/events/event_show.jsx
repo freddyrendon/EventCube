@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faEdit, faCalendar, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import SaveButton from "../likes/save_button";
+import TicketsPanel from "../tickets/tickets_panel";
 import { formatEventRange } from "../../util/event_time";
 
 export const mapUrl = (event) => {
@@ -102,6 +103,7 @@ function EventShow(props) {
         <aside className="event-sidebar">
           <p className="event-sidebar-when">{when}</p>
           <p className="event-sidebar-where">{event.venue_name} · {event.city}</p>
+          <TicketsPanel event={event} />
           <div className="event-sidebar-save">
             <SaveButton eventId={event.id} onLoginRequired={loginThenBack} />
             <span>Save this event</span>

@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import EventShow from "./event_show";
 
 vi.mock("../likes/save_button", () => ({ default: () => null }));
+vi.mock("../tickets/tickets_panel", () => ({ default: () => null }));
 
 const event = {
   id: 7,
