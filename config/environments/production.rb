@@ -23,7 +23,9 @@ Rails.application.configure do
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   # Switched to S3-compatible storage (Cloudflare R2) in the deploy phase.
-  config.active_storage.service = :local
+  # Photos go to Cloudflare R2 when it is configured; otherwise to local disk, which is
+  # fine for a demo but is wiped on each Render deploy.
+  config.active_storage.service = ENV["R2_BUCKET"].present? ? :r2 : :local
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
