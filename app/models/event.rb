@@ -8,6 +8,8 @@ class Event < ApplicationRecord
   belongs_to :category
   belongs_to :user, foreign_key: :host_id, inverse_of: :events
   has_many :likes, dependent: :destroy
+  # Orders must be destroyed before ticket types: TicketType restricts deletion while
+  # it has order items (see "a host can delete an event that has orders").
   has_many :orders, dependent: :destroy
   has_many :ticket_types, -> { order(:price_cents, :id) }, dependent: :destroy, inverse_of: :event
   accepts_nested_attributes_for :ticket_types, allow_destroy: true
@@ -15,6 +17,7 @@ class Event < ApplicationRecord
   validates :event_title, :event_body, :venue_name, :city, :starts_at, :ends_at, presence: true
   validates :time_zone, inclusion: { in: TIME_ZONES }
   validate :ends_after_start
+  validate :sold_ticket_types_kept
 
   # The API takes and returns wall-clock times ("2027-01-16T19:00") in the event's
   # own time zone; starts_at/ends_at are stored in UTC.
@@ -46,6 +49,13 @@ class Event < ApplicationRecord
   def local_string(time)
     return nil unless time
     time.in_time_zone(zone || "UTC").strftime("%Y-%m-%dT%H:%M")
+  end
+
+  # Without this, autosave's destroy! raises RecordNotDestroyed (a 500) instead of a message.
+  def sold_ticket_types_kept
+    ticket_types.select(&:marked_for_destruction?).each do |type|
+      errors.add(:base, "#{type.name} has tickets sold and can't be removed") if type.sold.positive?
+    end
   end
 
   def ends_after_start
